@@ -1,0 +1,80 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider          = "mysql"
+  url               = env("DATABASE_URL")
+  // migrate dev 需要影子库；shelf_app 没有建库权限，所以单独准备一个库
+  shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+enum MediaType {
+  BOOK
+  MOVIE
+  MUSIC
+}
+
+enum ItemStatus {
+  WISH
+  DOING
+  DONE
+}
+
+model User {
+  id           Int         @id @default(autoincrement())
+  username     String      @unique @db.VarChar(50)
+  passwordHash String      @map("password_hash") @db.VarChar(100)
+  nickname     String?     @db.VarChar(50)
+  theme        String      @default("light") @db.VarChar(10)
+  createdAt    DateTime    @default(now()) @map("created_at") @db.DateTime(3)
+  items        MediaItem[]
+  tags         Tag[]
+
+  @@map("app_user")
+}
+
+model MediaItem {
+  id          String     @id @default(cuid()) @db.VarChar(32)
+  userId      Int        @map("user_id")
+  title       String     @db.VarChar(200)
+  type        MediaType
+  creator     String?    @db.VarChar(120)
+  releaseYear Int?       @map("release_year")
+  status      ItemStatus @default(WISH)
+  rating      Int        @default(0) @db.TinyInt
+  note        String?    @db.Text
+  coverUrl    String?    @map("cover_url") @db.VarChar(500)
+  createdAt   DateTime   @default(now()) @map("created_at") @db.DateTime(3)
+  updatedAt   DateTime   @updatedAt @map("updated_at") @db.DateTime(3)
+
+  user User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tags MediaItemTag[]
+
+  @@index([userId, type])
+  @@index([userId, status])
+  @@index([userId, createdAt])
+  @@map("media_item")
+}
+
+model Tag {
+  id        Int    @id @default(autoincrement())
+  userId    Int    @map("user_id")
+  name      String @db.VarChar(50)
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     MediaItemTag[]
+
+  @@unique([userId, name])
+  @@map("tag")
+}
+
+model MediaItemTag {
+  mediaItemId String @map("media_item_id") @db.VarChar(32)
+  tagId       Int    @map("tag_id")
+
+  mediaItem MediaItem @relation(fields: [mediaItemId], references: [id], onDelete: Cascade)
+  tag       Tag       @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([mediaItemId, tagId])
+  @@map("media_item_tag")
+}
