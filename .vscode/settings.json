@@ -1,0 +1,10 @@
+{
+  "editor.formatOnSave": false,
+  "search.exclude": {
+    "**/node_modules": true,
+    "**/dist": true
+  },
+  "files.associations": {
+    "*.prisma": "prisma"
+  }
+}

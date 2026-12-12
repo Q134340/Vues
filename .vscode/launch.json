@@ -1,0 +1,32 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "后端：调试 server.js",
+      "type": "node",
+      "request": "launch",
+      "program": "${workspaceFolder}/myvuetest-server/src/server.js",
+      "cwd": "${workspaceFolder}/myvuetest-server",
+      "envFile": "${workspaceFolder}/myvuetest-server/.env",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    },
+    {
+      "name": "前端：启动 Vite",
+      "type": "node",
+      "request": "launch",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "cwd": "${workspaceFolder}/myvuetest",
+      "console": "integratedTerminal",
+      "skipFiles": ["<node_internals>/**"]
+    }
+  ],
+  "compounds": [
+    {
+      "name": "全栈：前后端一起启动",
+      "configurations": ["后端：调试 server.js", "前端：启动 Vite"],
+      "stopAll": true
+    }
+  ]
+}

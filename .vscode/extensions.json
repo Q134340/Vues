@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "Vue.volar",
+    "Prisma.prisma",
+    "dbaeumer.vscode-eslint",
+    "vitest.explorer"
+  ]
+}
