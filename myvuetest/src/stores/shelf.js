@@ -15,6 +15,7 @@ function emptySummary() {
     avgRating: 0,
     ratedCount: 0,
     dataSizeBytes: 0,
+    trashCount: 0,
     typeStats: [],
     statusStats: [],
     ratingStats: [],
@@ -46,8 +47,10 @@ export const useShelfStore = defineStore('shelf', () => {
   const pagination = ref({ page: 1, size: PAGE_SIZE, total: 0, totalPages: 0 })
   const summary = ref(emptySummary())
   const recentItems = ref([])
+  const trashItems = ref([])
   const loading = ref(false)
   const loadingMore = ref(false)
+  const trashLoading = ref(false)
   const error = ref('')
   const lastQuery = ref({ keyword: '', type: 'all', status: 'all', sort: 'recent' })
 
@@ -57,6 +60,7 @@ export const useShelfStore = defineStore('shelf', () => {
   const wishCount = computed(() => summary.value.wish)
   const ratedCount = computed(() => summary.value.ratedCount)
   const dataSizeBytes = computed(() => summary.value.dataSizeBytes)
+  const trashCount = computed(() => summary.value.trashCount)
   const avgRating = computed(() => summary.value.avgRating.toFixed(1))
   const monthlyStats = computed(() => summary.value.monthlyStats)
   const ratingStats = computed(() => summary.value.ratingStats)
@@ -170,8 +174,39 @@ export const useShelfStore = defineStore('shelf', () => {
     await loadSummary()
   }
 
+  async function loadTrash() {
+    trashLoading.value = true
+    try {
+      const data = await itemsApi.trash()
+      trashItems.value = data.items
+    } finally {
+      trashLoading.value = false
+    }
+  }
+
+  async function restoreItem(id) {
+    const item = await itemsApi.restore(id)
+    trashItems.value = trashItems.value.filter((entry) => entry.id !== id)
+    await refresh()
+    return item
+  }
+
+  async function deletePermanently(id) {
+    await itemsApi.removePermanently(id)
+    trashItems.value = trashItems.value.filter((entry) => entry.id !== id)
+    await loadSummary()
+  }
+
+  async function emptyTrash() {
+    const result = await itemsApi.emptyTrash()
+    trashItems.value = []
+    await loadSummary()
+    return result.deleted
+  }
+
   async function resetData() {
     const result = await itemsApi.reset()
+    trashItems.value = []
     await refresh()
     return result.imported
   }
@@ -179,6 +214,7 @@ export const useShelfStore = defineStore('shelf', () => {
   async function clearData() {
     const result = await itemsApi.clear()
     items.value = []
+    trashItems.value = []
     pagination.value = { page: 1, size: PAGE_SIZE, total: 0, totalPages: 0 }
     await refresh()
     return result.deleted
@@ -208,8 +244,10 @@ export const useShelfStore = defineStore('shelf', () => {
     pagination,
     summary,
     recentItems,
+    trashItems,
     loading,
     loadingMore,
+    trashLoading,
     error,
     total,
     doneCount,
@@ -217,6 +255,7 @@ export const useShelfStore = defineStore('shelf', () => {
     wishCount,
     ratedCount,
     dataSizeBytes,
+    trashCount,
     avgRating,
     typeStats,
     statusStats,
@@ -231,6 +270,10 @@ export const useShelfStore = defineStore('shelf', () => {
     addItem,
     updateItem,
     removeItem,
+    loadTrash,
+    restoreItem,
+    deletePermanently,
+    emptyTrash,
     resetData,
     clearData,
     importData,

@@ -25,38 +25,48 @@ function recentMonths(count = 6) {
 }
 
 export async function summary(userId) {
-  const where = { userId }
+  const where = { userId, deletedAt: null }
 
-  const [total, typeGroups, statusGroups, ratingGroups, ratedCount, avg, sizeRows, monthRows] =
-    await Promise.all([
-      prisma.mediaItem.count({ where }),
-      prisma.mediaItem.groupBy({ by: ['type'], where, _count: { _all: true } }),
-      prisma.mediaItem.groupBy({ by: ['status'], where, _count: { _all: true } }),
-      prisma.mediaItem.groupBy({ by: ['rating'], where, _count: { _all: true } }),
-      prisma.mediaItem.count({ where: { userId, rating: { gt: 0 } } }),
-      prisma.mediaItem.aggregate({
-        where: { userId, rating: { gt: 0 } },
-        _avg: { rating: true },
-      }),
-      prisma.$queryRaw`
-        SELECT COALESCE(SUM(
-          CHAR_LENGTH(title)
-          + CHAR_LENGTH(COALESCE(creator, ''))
-          + CHAR_LENGTH(COALESCE(note, ''))
-          + CHAR_LENGTH(COALESCE(cover_url, ''))
-          + 96
-        ), 0) AS bytes
-        FROM media_item
-        WHERE user_id = ${userId}
-      `,
-      prisma.$queryRaw`
-        SELECT DATE_FORMAT(CONVERT_TZ(created_at, '+00:00', '+08:00'), '%Y-%m') AS ym,
-               COUNT(*) AS total
-        FROM media_item
-        WHERE user_id = ${userId}
-        GROUP BY ym
-      `,
-    ])
+  const [
+    total,
+    typeGroups,
+    statusGroups,
+    ratingGroups,
+    ratedCount,
+    avg,
+    sizeRows,
+    monthRows,
+    trashCount,
+  ] = await Promise.all([
+    prisma.mediaItem.count({ where }),
+    prisma.mediaItem.groupBy({ by: ['type'], where, _count: { _all: true } }),
+    prisma.mediaItem.groupBy({ by: ['status'], where, _count: { _all: true } }),
+    prisma.mediaItem.groupBy({ by: ['rating'], where, _count: { _all: true } }),
+    prisma.mediaItem.count({ where: { userId, deletedAt: null, rating: { gt: 0 } } }),
+    prisma.mediaItem.aggregate({
+      where: { userId, deletedAt: null, rating: { gt: 0 } },
+      _avg: { rating: true },
+    }),
+    prisma.$queryRaw`
+      SELECT COALESCE(SUM(
+        CHAR_LENGTH(title)
+        + CHAR_LENGTH(COALESCE(creator, ''))
+        + CHAR_LENGTH(COALESCE(note, ''))
+        + CHAR_LENGTH(COALESCE(cover_url, ''))
+        + 96
+      ), 0) AS bytes
+      FROM media_item
+      WHERE user_id = ${userId} AND deleted_at IS NULL
+    `,
+    prisma.$queryRaw`
+      SELECT DATE_FORMAT(CONVERT_TZ(created_at, '+00:00', '+08:00'), '%Y-%m') AS ym,
+             COUNT(*) AS total
+      FROM media_item
+      WHERE user_id = ${userId} AND deleted_at IS NULL
+      GROUP BY ym
+    `,
+    prisma.mediaItem.count({ where: { userId, deletedAt: { not: null } } }),
+  ])
 
   const typeCounts = Object.fromEntries(
     typeGroups.map((row) => [row.type.toLowerCase(), row._count._all]),
@@ -83,6 +93,7 @@ export async function summary(userId) {
     avgRating: avg._avg.rating ? Number(avg._avg.rating.toFixed(1)) : 0,
     ratedCount,
     dataSizeBytes: Number(sizeRows[0]?.bytes || 0),
+    trashCount,
     typeStats: TYPE_KEYS.map((key) => ({ key, count: typeCounts[key] || 0 })),
     statusStats: STATUS_KEYS.map((key) => ({ key, count: statusCounts[key] || 0 })),
     ratingStats: [5, 4, 3, 2, 1].map((score) => ({ score, count: ratingCounts[score] || 0 })),

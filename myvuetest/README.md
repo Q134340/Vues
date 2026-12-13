@@ -21,25 +21,35 @@ npm run preview  # 预览构建结果
 | 路由 | 说明 |
 | --- | --- |
 | `/login` | 登录 / 注册（两个 Tab），支持 demo 账号一键填入 |
-| `/` | 首页：统计卡片、最近添加、随机一条、按类型浏览 |
-| `/shelf` | 收藏库：服务端搜索、筛选、排序、分页加载更多、添加弹窗 |
-| `/shelf/:id` | 详情：状态、评分、备注自动保存、信息编辑、删除确认 |
+| `/` | 首页：统计卡片、最近添加（卡片 / 列表切换）、随机轮换封面、随机一条、快捷筛选、按类型浏览 |
+| `/shelf` | 收藏库：服务端搜索、筛选、排序、分页加载更多、添加弹窗、卡片 / 列表切换 |
+| `/shelf/:id` | 详情：状态、评分、备注自动保存、标签、信息编辑、删除确认（移入回收站） |
 | `/stats` | 统计：类型 / 状态 / 评分分布、近 6 个月新增 |
-| `/settings` | 设置：账号信息、主题、导入导出、恢复 / 清空 |
+| `/settings` | 设置：账号信息、主题、导入导出、恢复 / 清空、回收站入口 |
+| `/trash` | 回收站：恢复、永久删除、清空 |
 
 除 `/login` 与 404 外，全部路由都要求登录；未登录访问会跳转到 `/login?redirect=原路径`。
+
+## 展示形态
+
+首页「最近添加」和收藏库都支持「卡片 / 列表」两种形态，默认卡片：
+
+- 卡片：封面网格，沿用 4 / 3 / 2 / 1 列的响应式断点；
+- 列表：一行一条，展示封面、标题、类型 / 年份、作者、状态、评分、标签与更新时间；
+- 切换结果写入 URL（`/?view=list` 或 `/shelf?view=list`），刷新、前进后退、分享链接都会保持，不写入 `localStorage` / `sessionStorage`。
 
 ## 目录
 
 ```
 src\
 ├─ api\          # http.js 统一 /api 前缀、credentials: 'include'
-├─ components\   # NavBar / MediaCard / CoverArt / StarRating / BaseModal...
+├─ components\   # NavBar / MediaCard / MediaRow / CoverArt / StarRating / BaseModal...
 ├─ composables\  # useTheme（只改 DOM，主题值由 auth store 存数据库）
+├─ directives\   # tooltip.js（v-tip 全局单例提示）
 ├─ router\       # 路由与登录守卫
-├─ stores\       # auth（用户 / 主题）、shelf（列表 / 统计 / 增删改查）
-├─ utils\        # 常量与封面配色
-└─ views\        # 7 个页面
+├─ stores\       # auth（用户 / 主题）、shelf（列表 / 统计 / 增删改查 / 回收站）
+├─ utils\        # 常量、标签解析与封面配色
+└─ views\        # 8 个页面（含登录、回收站与 404）
 ```
 
 ## 封面

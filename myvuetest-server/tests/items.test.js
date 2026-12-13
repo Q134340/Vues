@@ -240,4 +240,98 @@ describe('收藏条目接口', () => {
     expect(cleared.status).toBe(200)
     expect(cleared.body.deleted).toBe(2)
   })
+
+  it('已移除的进度字段会被拒绝', async () => {
+    const { agent } = await registerUser()
+
+    const created = await agent
+      .post('/api/items')
+      .send(itemPayload({ progressCurrent: 20, progressTotal: 100 }))
+    expect(created.status).toBe(400)
+
+    const item = await createItem(agent)
+    expect(item.progressCurrent).toBeUndefined()
+    expect(item.progressTotal).toBeUndefined()
+
+    const patched = await agent.patch(`/api/items/${item.id}`).send({ progressCurrent: 10 })
+    expect(patched.status).toBe(400)
+  })
+
+  it('状态切换自动维护开始与完成时间', async () => {
+    const { agent } = await registerUser()
+
+    const doing = await createItem(agent, { status: 'doing' })
+    expect(doing.startedAt).toBeTruthy()
+    expect(doing.finishedAt).toBeNull()
+
+    const done = await agent.patch(`/api/items/${doing.id}`).send({ status: 'done' })
+    expect(done.status).toBe(200)
+    expect(done.body.startedAt).toBe(doing.startedAt)
+    expect(done.body.finishedAt).toBeTruthy()
+
+    const wish = await agent.patch(`/api/items/${doing.id}`).send({ status: 'wish' })
+    expect(wish.body.startedAt).toBeNull()
+    expect(wish.body.finishedAt).toBeNull()
+  })
+
+  it('删除进入回收站，支持恢复、永久删除和清空', async () => {
+    const { agent } = await registerUser()
+    const first = await createItem(agent, { title: '回收站一' })
+    const second = await createItem(agent, { title: '回收站二' })
+
+    await agent.delete(`/api/items/${first.id}`).expect(204)
+    await agent.delete(`/api/items/${second.id}`).expect(204)
+
+    const active = await agent.get('/api/items')
+    expect(active.body.pagination.total).toBe(0)
+
+    const trash = await agent.get('/api/items/trash')
+    expect(trash.status).toBe(200)
+    expect(trash.body.items).toHaveLength(2)
+    expect(trash.body.items.every((item) => item.deletedAt)).toBe(true)
+
+    const missing = await agent.get(`/api/items/${first.id}`)
+    expect(missing.status).toBe(404)
+
+    const restored = await agent.post(`/api/items/${first.id}/restore`)
+    expect(restored.status).toBe(200)
+    expect(restored.body.id).toBe(first.id)
+    expect(restored.body.deletedAt).toBeNull()
+
+    const afterRestore = await agent.get('/api/items')
+    expect(afterRestore.body.pagination.total).toBe(1)
+
+    const permanent = await agent.delete(`/api/items/${second.id}/permanent`)
+    expect(permanent.status).toBe(204)
+
+    const permanentActive = await agent.delete(`/api/items/${first.id}/permanent`)
+    expect(permanentActive.status).toBe(404)
+
+    await agent.delete(`/api/items/${first.id}`).expect(204)
+    const emptied = await agent.delete('/api/items/trash')
+    expect(emptied.status).toBe(200)
+    expect(emptied.body.deleted).toBe(1)
+
+    const emptyTrash = await agent.get('/api/items/trash')
+    expect(emptyTrash.body.items).toHaveLength(0)
+  })
+
+  it('回收站条目不计入统计和导出', async () => {
+    const { agent } = await registerUser()
+    const kept = await createItem(agent, { title: '保留' })
+    const removed = await createItem(agent, { title: '删除' })
+
+    await agent.delete(`/api/items/${removed.id}`)
+
+    const stats = await agent.get('/api/stats/summary')
+    expect(stats.body.total).toBe(1)
+    expect(stats.body.trashCount).toBe(1)
+
+    const exported = await agent.get('/api/items/export')
+    expect(exported.body).toHaveLength(1)
+    expect(exported.body[0].id).toBe(kept.id)
+
+    const random = await agent.get('/api/items/random')
+    expect(random.body.id).toBe(kept.id)
+  })
 })

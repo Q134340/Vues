@@ -70,7 +70,7 @@ async function submit() {
       <span class="eyebrow">MINI SHELF</span>
       <h1>把喜欢的书、影、音<br />收进同一个地方</h1>
       <p class="intro-desc">
-        多用户收藏管理：每个人都有自己的收藏库、评分和阅读进度。数据保存在 MySQL，换设备登录同一账号也能看到。
+        多用户收藏管理：每个人都有自己的收藏库和评分。数据保存在 MySQL，换设备登录同一账号也能看到。
       </p>
       <ul class="intro-list">
         <li><span>📚</span> 图书、电影、音乐统一管理</li>

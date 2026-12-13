@@ -16,6 +16,18 @@ export const itemsApi = {
   remove(id) {
     return http.del(`/items/${encodeURIComponent(id)}`)
   },
+  trash() {
+    return http.get('/items/trash')
+  },
+  restore(id) {
+    return http.post(`/items/${encodeURIComponent(id)}/restore`)
+  },
+  removePermanently(id) {
+    return http.del(`/items/${encodeURIComponent(id)}/permanent`)
+  },
+  emptyTrash() {
+    return http.del('/items/trash')
+  },
   random() {
     return http.get('/items/random')
   },

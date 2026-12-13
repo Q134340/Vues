@@ -1,13 +1,21 @@
 <script setup>
-import { computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { useShelfStore } from '@/stores/shelf'
 import StatCard from '@/components/StatCard.vue'
 import MediaCard from '@/components/MediaCard.vue'
+import MediaRow from '@/components/MediaRow.vue'
+import ViewSwitch from '@/components/ViewSwitch.vue'
+import CoverArt from '@/components/CoverArt.vue'
 import EmptyState from '@/components/EmptyState.vue'
+import { normalizeView, withViewQuery } from '@/utils/view'
 
 const store = useShelfStore()
+const route = useRoute()
 const router = useRouter()
+
+const viewMode = ref(normalizeView(route.query.view))
+const homeLoading = ref(true)
 
 const greeting = computed(() => {
   const hour = new Date().getHours()
@@ -17,22 +25,100 @@ const greeting = computed(() => {
   return '晚上好'
 })
 
+const isEmpty = computed(() => !homeLoading.value && store.total === 0)
 const recentItems = computed(() => store.recent(4))
-const heroCovers = computed(() =>
-  store.recentItems
-    .filter((item) => item.coverUrl)
-    .slice(0, 3),
+// 没有静态封面时也展示三条，交给 CoverArt 兜底，避免右侧整块空白
+const heroCovers = ref([])
+const heroPaused = ref(false)
+const failedCovers = ref({})
+const HERO_POOL_SIZE = 60
+const HERO_ROTATE_MS = 5200
+
+let heroTimer = null
+
+function markCoverFailed(id) {
+  failedCovers.value[id] = true
+}
+
+// Fisher-Yates：避免每次都是同一组封面
+function shuffle(list) {
+  const next = [...list]
+  for (let i = next.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[next[i], next[j]] = [next[j], next[i]]
+  }
+  return next
+}
+
+function startHeroRotation(pool) {
+  clearInterval(heroTimer)
+  heroTimer = null
+  if (!pool.length) {
+    heroCovers.value = []
+    return
+  }
+
+  heroCovers.value = shuffle(pool).slice(0, 3)
+  if (pool.length <= 3) return
+
+  heroTimer = window.setInterval(() => {
+    if (heroPaused.value || document.hidden) return
+    const visible = new Set(heroCovers.value.map((item) => item.id))
+    const candidates = pool.filter((item) => !visible.has(item.id))
+    if (!candidates.length) return
+    // 三张封面整体左移，新条目从右侧进入，形成持续轮换
+    const next = candidates[Math.floor(Math.random() * candidates.length)]
+    heroCovers.value = [...heroCovers.value.slice(1), next]
+  }, HERO_ROTATE_MS)
+}
+
+watch(
+  () => store.recentItems,
+  (items) => startHeroRotation(items),
+  { immediate: true },
 )
 
 // 后端返回的近 6 个月数据里，最后一项就是当月
 const monthlyCount = computed(() => store.monthlyStats.at(-1)?.count || 0)
 
+function shelfLink(query = {}) {
+  return {
+    name: 'shelf',
+    query: {
+      ...(viewMode.value === 'list' ? { view: 'list' } : {}),
+      ...query,
+    },
+  }
+}
+
 const typeLinks = computed(() =>
   store.typeStats.map((type) => ({
     ...type,
-    to: { name: 'shelf', query: { type: type.key } },
+    to: shelfLink({ type: type.key }),
   })),
 )
+
+// 从首页“查看全部”进入收藏库时沿用当前展示形态
+const allLink = computed(() => shelfLink())
+
+const quickChips = computed(() => [
+  { key: 'doing', label: '进行中', count: store.doingCount, to: shelfLink({ status: 'doing' }) },
+  { key: 'wish', label: '还没开始', count: store.wishCount, to: shelfLink({ status: 'wish' }) },
+  { key: 'rating', label: '评分最高', count: null, to: shelfLink({ sort: 'rating' }) },
+])
+
+// 视图存在首页 URL 上，刷新和分享后保持，不写浏览器存储
+watch(
+  () => route.query.view,
+  (value) => {
+    viewMode.value = normalizeView(value)
+  },
+)
+
+watch(viewMode, (value) => {
+  if (normalizeView(route.query.view) === value) return
+  router.replace({ name: 'home', query: withViewQuery(route.query, value) })
+})
 
 async function pickRandom() {
   try {
@@ -43,9 +129,14 @@ async function pickRandom() {
   }
 }
 
-onMounted(() => {
-  store.loadSummary()
-  store.loadRecent(6)
+onMounted(async () => {
+  homeLoading.value = true
+  await Promise.all([store.loadSummary(), store.loadRecent(HERO_POOL_SIZE)])
+  homeLoading.value = false
+})
+
+onBeforeUnmount(() => {
+  clearInterval(heroTimer)
 })
 </script>
 
@@ -54,15 +145,24 @@ onMounted(() => {
     <section class="hero">
       <div class="hero-copy">
         <span class="hero-eyebrow">MY MINI SHELF</span>
-        <h1>{{ greeting }}，<br />今天看点什么？</h1>
-        <p class="hero-desc">
+        <h1 v-if="isEmpty">先收进第一条吧</h1>
+        <h1 v-else>{{ greeting }}，<br />今天看点什么？</h1>
+        <p v-if="homeLoading" class="hero-desc">正在整理你的收藏…</p>
+        <p v-else-if="isEmpty" class="hero-desc">
+          收藏库还是空的。先把一本想读的书、一部想看的电影或一首想听的歌收进来吧。
+        </p>
+        <p v-else class="hero-desc">
           把喜欢的书、电影和音乐收进同一个地方。已经收藏了
           <strong>{{ store.total }}</strong> 条，其中
           <strong>{{ store.doingCount }}</strong> 条进行中。
         </p>
         <div class="hero-actions">
-          <RouterLink to="/shelf" class="btn btn-primary btn-lg" v-tip="'进入收藏库，浏览和筛选全部条目'">
-            打开收藏库 →
+          <RouterLink
+            to="/shelf"
+            class="btn btn-primary btn-lg"
+            v-tip="isEmpty ? '去收藏库添加第一条收藏' : '进入收藏库，浏览和筛选全部条目'"
+          >
+            {{ isEmpty ? '去添加第一条 →' : '打开收藏库 →' }}
           </RouterLink>
           <button
             type="button"
@@ -74,21 +174,56 @@ onMounted(() => {
             🎲 随便看看
           </button>
         </div>
+
+        <div v-if="!homeLoading && !isEmpty" class="hero-chips">
+          <RouterLink
+            v-for="chip in quickChips"
+            :key="chip.key"
+            :to="chip.to"
+            class="hero-chip"
+            v-tip="`查看「${chip.label}」的收藏`"
+          >
+            {{ chip.label }}
+            <strong v-if="chip.count !== null">{{ chip.count }}</strong>
+          </RouterLink>
+        </div>
       </div>
 
-      <div v-if="heroCovers.length" class="hero-stack" aria-hidden="true">
-        <img
+      <div
+        v-if="heroCovers.length"
+        class="hero-stack"
+        @mouseenter="heroPaused = true"
+        @mouseleave="heroPaused = false"
+        @focusin="heroPaused = true"
+        @focusout="heroPaused = false"
+      >
+        <RouterLink
           v-for="(item, index) in heroCovers"
           :key="item.id"
-          :src="item.coverUrl"
-          :alt="item.title"
+          :to="{ name: 'detail', params: { id: item.id } }"
           class="stack-cover"
           :class="`stack-${index}`"
-        />
+          v-tip="`查看《${item.title}》的详情`"
+        >
+          <img
+            v-if="item.coverUrl && !failedCovers[item.id]"
+            :src="item.coverUrl"
+            :alt="item.title"
+            @error="markCoverFailed(item.id)"
+          />
+          <CoverArt v-else :item="item" />
+        </RouterLink>
       </div>
     </section>
 
-    <section class="stat-grid">
+    <section v-if="homeLoading" class="stat-grid" aria-hidden="true">
+      <div v-for="n in 4" :key="n" class="card stat-skeleton">
+        <span class="sk sk-icon"></span>
+        <span class="sk sk-line sk-w60"></span>
+        <span class="sk sk-line sk-w40"></span>
+      </div>
+    </section>
+    <section v-else class="stat-grid">
       <StatCard label="收藏总数" :value="store.total" hint="书 · 影 · 音" icon="📚" />
       <StatCard label="已完成" :value="store.doneCount" hint="完成率持续上升" icon="✅" tone="success" />
       <StatCard label="平均评分" :value="store.avgRating" hint="只统计已评分条目" icon="⭐" tone="warning" />
@@ -101,11 +236,40 @@ onMounted(() => {
           <span class="eyebrow">Recently added</span>
           <h2 class="section-title">最近添加</h2>
         </div>
-        <RouterLink to="/shelf" class="btn btn-ghost btn-sm" v-tip="'查看收藏库的全部条目'">查看全部 →</RouterLink>
+        <div class="recent-actions">
+          <ViewSwitch v-model="viewMode" />
+          <RouterLink :to="allLink" class="btn btn-ghost btn-sm" v-tip="'查看收藏库的全部条目'">查看全部 →</RouterLink>
+        </div>
       </div>
 
-      <div v-if="recentItems.length" class="media-grid">
-        <MediaCard v-for="item in recentItems" :key="item.id" :item="item" />
+      <div v-if="homeLoading">
+        <div v-if="viewMode === 'card'" class="media-grid" aria-hidden="true">
+          <div v-for="n in 4" :key="n" class="card recent-skeleton">
+            <div class="sk sk-cover"></div>
+            <div class="sk-body">
+              <span class="sk sk-line sk-w40"></span>
+              <span class="sk sk-line sk-w70"></span>
+              <span class="sk sk-line sk-w60"></span>
+            </div>
+          </div>
+        </div>
+        <div v-else class="recent-list" aria-hidden="true">
+          <div v-for="n in 4" :key="n" class="card row-skeleton">
+            <span class="sk sk-thumb"></span>
+            <span class="sk-lines">
+              <span class="sk sk-line sk-w60"></span>
+              <span class="sk sk-line sk-w40"></span>
+            </span>
+          </div>
+        </div>
+      </div>
+      <div v-else-if="recentItems.length">
+        <div v-if="viewMode === 'card'" class="media-grid">
+          <MediaCard v-for="item in recentItems" :key="item.id" :item="item" />
+        </div>
+        <div v-else class="recent-list">
+          <MediaRow v-for="item in recentItems" :key="item.id" :item="item" />
+        </div>
       </div>
       <div v-else class="card">
         <EmptyState emoji="📭" title="还没有任何收藏" description="从添加第一条书影音开始吧。">
@@ -238,11 +402,55 @@ onMounted(() => {
   transform: none;
 }
 
+.hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.hero-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease;
+}
+
+.hero-chip:hover {
+  background: rgba(255, 255, 255, 0.2);
+  border-color: rgba(255, 255, 255, 0.55);
+  transform: translateY(-1px);
+}
+
+.hero-chip:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.hero-chip strong {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
 .hero-stack {
   position: relative;
   width: 220px;
   height: 300px;
   flex: 0 0 auto;
+  margin-right: 26px;
   z-index: 1;
 }
 
@@ -250,13 +458,27 @@ onMounted(() => {
   position: absolute;
   top: 50%;
   left: 50%;
+  display: block;
   width: 168px;
   aspect-ratio: 2 / 3;
-  object-fit: cover;
+  overflow: hidden;
   border-radius: 12px;
   border: 3px solid rgba(255, 255, 255, 0.85);
+  background: var(--surface-2);
   box-shadow: 0 22px 46px rgba(14, 8, 45, 0.45);
   transition: transform 0.35s ease;
+}
+
+.stack-cover:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 4px;
+}
+
+.stack-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .stack-0 {
@@ -297,6 +519,120 @@ onMounted(() => {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
+}
+
+.recent-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.recent-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.sk {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+.sk::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--surface) 70%, transparent),
+    transparent
+  );
+  animation: shimmer 1.4s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.stat-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+}
+
+.sk-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+}
+
+.sk-line {
+  height: 12px;
+  border-radius: 6px;
+}
+
+.sk-w40 {
+  width: 40%;
+}
+
+.sk-w60 {
+  width: 60%;
+}
+
+.sk-w70 {
+  width: 70%;
+}
+
+.recent-skeleton {
+  overflow: hidden;
+}
+
+.sk-cover {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  border-radius: 0;
+}
+
+.sk-body {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px 16px 16px;
+}
+
+.row-skeleton {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+}
+
+.sk-thumb {
+  flex: 0 0 auto;
+  width: 52px;
+  height: 78px;
+}
+
+.sk-lines {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sk::after {
+    display: none;
+  }
 }
 
 .type-grid {
@@ -356,6 +692,12 @@ onMounted(() => {
 .type-card:hover .type-arrow {
   transform: translateX(3px);
   color: var(--primary);
+}
+
+@media (max-width: 1100px) {
+  .hero-stack {
+    margin-right: 0;
+  }
 }
 
 @media (max-width: 960px) {

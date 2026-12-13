@@ -125,9 +125,12 @@ D:\learn\vue1\
 | rating | TINYINT | 0–5，默认 0 |
 | note | TEXT NULL | |
 | cover_url | VARCHAR(500) NULL | 如 `/covers/santi.svg` |
+| started_at | DATETIME(3) NULL | 开始时间，状态切到 DOING 时自动写入 |
+| finished_at | DATETIME(3) NULL | 完成时间，状态切到 DONE 时自动写入 |
+| deleted_at | DATETIME(3) NULL | 软删除时间，非空表示在回收站 |
 | created_at / updated_at | DATETIME(3) | updated_at 由 Prisma 维护 |
 
-索引：`(user_id, type)`、`(user_id, status)`、`(user_id, created_at)`。
+索引：`(user_id, type)`、`(user_id, status)`、`(user_id, created_at)`、`(user_id, deleted_at)`。
 
 **tag**：`id INT PK`、`user_id INT`、`name VARCHAR(50)`，`UNIQUE(user_id, name)`。
 **media_item_tag**：`media_item_id` + `tag_id` 联合主键，双向 onDelete: Cascade。
@@ -138,6 +141,7 @@ D:\learn\vue1\
 - 枚举在数据库用大写，API 出参用小写（`book|movie|music`、`wish|doing|done`）。
 - 时间以 ISO 8601 字符串返回。
 - 所有条目查询**必须**带 `userId` 条件；写操作必须校验条目归属。
+- 普通查询、统计、导出、随机、详情一律排除 `deleted_at` 非空的条目；只有回收站接口可以读取它们。
 - 迁移一律用 `prisma migrate`，禁止手工改库或用 `db push` 代替正式迁移。
 
 ## 7. API 契约
@@ -165,8 +169,12 @@ D:\learn\vue1\
 | GET | `/api/items` | 查询：`type`、`status`、`keyword`、`sort`、`page`、`size` |
 | GET | `/api/items/:id` | 详情 |
 | POST | `/api/items` | 新增 |
-| PATCH | `/api/items/:id` | 局部更新（含 type） |
-| DELETE | `/api/items/:id` | 删除 |
+| PATCH | `/api/items/:id` | 局部更新（含 type、标签） |
+| DELETE | `/api/items/:id` | 软删除，移入回收站 |
+| GET | `/api/items/trash` | 回收站列表（含 `deletedAt`） |
+| POST | `/api/items/:id/restore` | 从回收站恢复 |
+| DELETE | `/api/items/:id/permanent` | 永久删除回收站中的条目 |
+| DELETE | `/api/items/trash` | 清空回收站 |
 | GET | `/api/items/random` | 随机一条，空库 404 |
 | GET | `/api/items/export` | 返回原始数组（兼容旧备份文件） |
 | POST | `/api/items/import` | 请求体为数组，事务内整体替换 |
@@ -179,7 +187,7 @@ D:\learn\vue1\
 
 ```json
 {
-  "items": [ { "id": "santi", "title": "三体", "type": "book", "creator": "刘慈欣", "year": 2008, "status": "done", "rating": 5, "note": "", "tags": ["科幻"], "coverUrl": "/covers/santi.svg", "createdAt": "...", "updatedAt": "..." } ],
+  "items": [ { "id": "santi", "title": "三体", "type": "book", "creator": "刘慈欣", "year": 2008, "status": "done", "rating": 5, "note": "", "tags": ["科幻"], "coverUrl": "/covers/santi.svg", "startedAt": "...", "finishedAt": "...", "createdAt": "...", "updatedAt": "..." } ],
   "pagination": { "page": 1, "size": 12, "total": 10, "totalPages": 1 }
 }
 ```
@@ -187,6 +195,8 @@ D:\learn\vue1\
 - **类型变更时必须把 `cover_url` 置空**，让前端回退到 `CoverArt` 动态封面。
 - 更新历史条目（种子固定 id）时保留原 id。
 - PATCH 只更新请求体中出现的字段；`tags` 传数组即整体替换。
+- 状态切到 `doing` 时若 `started_at` 为空则写入当前时间；切到 `done` 时写入 `finished_at`（`started_at` 为空则一并补上）；切回 `wish` 时清空两个时间，避免旧日期误导。
+- 回收站条目只能通过 `/api/items/trash` 读取；`GET /api/items/:id`、更新、随机、导出、统计均不包含已删除条目。
 
 ### 7.3 统计
 
@@ -195,7 +205,7 @@ D:\learn\vue1\
 ```json
 {
   "total": 10, "done": 6, "doing": 2, "wish": 2,
-  "avgRating": 4.6, "ratedCount": 8, "dataSizeBytes": 3686,
+  "avgRating": 4.6, "ratedCount": 8, "dataSizeBytes": 3686, "trashCount": 1,
   "typeStats": [ { "key": "book", "count": 3 }, { "key": "movie", "count": 5 }, { "key": "music", "count": 2 } ],
   "statusStats": [ { "key": "done", "count": 6 }, { "key": "doing", "count": 2 }, { "key": "wish", "count": 2 } ],
   "ratingStats": [ { "score": 5, "count": 5 } ],
@@ -236,8 +246,8 @@ D:\learn\vue1\
 
 - `stores/auth.js`：`user`、`theme`、`ready`、`login`、`register`、`logout`、`bootstrap`、`setTheme`。
 - `stores/shelf.js`：异步。
-  - 状态：`items`、`pagination`、`summary`、`recentItems`、`loading`、`error`。
-  - 方法：`loadItems(params)`、`loadMore()`、`loadSummary()`、`loadRecent()`、`fetchItem(id)`、`addItem`、`updateItem`、`removeItem`、`randomItem`、`exportData`、`importData`、`resetData`、`clearData`。
+  - 状态：`items`、`pagination`、`summary`、`recentItems`、`trashItems`、`loading`、`error`。
+  - 方法：`loadItems(params)`、`loadMore()`、`loadSummary()`、`loadRecent()`、`fetchItem(id)`、`addItem`、`updateItem`、`removeItem`、`loadTrash()`、`restoreItem(id)`、`deletePermanently(id)`、`emptyTrash()`、`randomItem`、`exportData`、`importData`、`resetData`、`clearData`。
   - 所有写操作成功后刷新 `summary` 与当前查询。
 - 收藏库的搜索/筛选/排序/分页**全部走服务端**；输入框保留 250ms 防抖。
 - 详情页按路由 id 单独请求，不依赖列表是否加载过。
@@ -245,7 +255,7 @@ D:\learn\vue1\
 ### 8.3 路由与登录
 
 - 新增 `/login`（登录 / 注册两个 Tab）。
-- `meta.requiresAuth: true` 保护 `/`、`/shelf`、`/shelf/:id`、`/stats`、`/settings`。
+- `meta.requiresAuth: true` 保护 `/`、`/shelf`、`/shelf/:id`、`/stats`、`/settings`、`/trash`。
 - 全局守卫：未登录 → `/login?redirect=原路径`；已登录访问 `/login` → `/`。
 - 启动时调用一次 `/api/auth/me`；共享 Promise，避免重复请求。
 - 导航栏显示昵称与退出按钮。
@@ -262,6 +272,11 @@ D:\learn\vue1\
 - 保留：搜索防抖、Enter 提交、星级评分、备注自动保存（600ms）、删除二次确认、导入导出、恢复/清空确认、404 页、页面过渡、标题随路由变化。
 - 新增：登录页、编辑信息表单（标题/类型/作者/年份）、加载状态、错误提示、加载更多。
 - 新增：按钮、导航、卡片等可交互元素的悬停提示（`v-tip` 指令，全局单例浮层，支持键盘聚焦与视口边缘翻转）。
+- 新增：标签编辑与标签筛选、开始/完成时间、回收站（恢复 / 永久删除 / 清空）。
+- 新增：首页「最近添加」与收藏库均支持「卡片 / 列表」两种展示形态，默认卡片；列表为“详细信息”风格，一行一条，复用状态、评分与标签信息。
+- 首页 Hero 展示三张收藏封面，从收藏中随机抽取并每 5 秒左右轮换一次（悬停或键盘聚焦时暂停），点击封面进入对应详情；没有静态封面时用 `CoverArt` 动态封面兜底。提供「进行中 / 还没开始 / 评分最高」快捷入口，进入收藏库时沿用当前列表 / 卡片形态。
+- 首页加载时显示统计与列表骨架屏；空库时 Hero 改为添加引导，随机按钮禁用。
+- 视图写在 URL `?view=list`，默认卡片时不带参数；刷新、前进后退、外部链接都要保持视图，**不得**写入浏览器存储。
 - 详情页类型切换后，封面必须回退为 `CoverArt` 动态封面，不能出现“图书”封面配“音乐”类型。
 - 状态文案按载体区分：书用“想读/在读/读完”，影视用“想看/在看/看完”，音乐用“想听/在听/听完”；类型不明确的混合场景（统计、筛选标签）用“未开始/进行中/已完成”。实现见 `src/utils/constants.js` 的 `statusMeta(key, type)` 与 `GENERIC_STATUS_LABELS`。
 

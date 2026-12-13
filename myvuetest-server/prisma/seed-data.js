@@ -19,6 +19,8 @@ export const seedItems = [
     tags: ['科幻', '中国科幻'],
     createdAt: '2026-07-12T12:00:00.000Z',
     updatedAt: '2026-07-20T12:00:00.000Z',
+    startedAt: '2026-07-12T12:00:00.000Z',
+    finishedAt: '2026-07-20T12:00:00.000Z',
   },
   {
     id: 'huozhe',
@@ -32,6 +34,8 @@ export const seedItems = [
     tags: ['文学', '经典'],
     createdAt: '2026-08-03T12:00:00.000Z',
     updatedAt: '2026-08-08T12:00:00.000Z',
+    startedAt: '2026-08-03T12:00:00.000Z',
+    finishedAt: '2026-08-08T12:00:00.000Z',
   },
   {
     id: 'bainiangudu',
@@ -45,6 +49,8 @@ export const seedItems = [
     tags: ['文学', '拉美'],
     createdAt: '2026-09-18T12:00:00.000Z',
     updatedAt: '2026-10-02T12:00:00.000Z',
+    startedAt: '2026-09-18T12:00:00.000Z',
+    finishedAt: null,
   },
   {
     id: 'interstellar',
@@ -58,6 +64,8 @@ export const seedItems = [
     tags: ['科幻', '电影'],
     createdAt: '2026-06-21T12:00:00.000Z',
     updatedAt: '2026-06-22T12:00:00.000Z',
+    startedAt: '2026-06-21T12:00:00.000Z',
+    finishedAt: '2026-06-21T12:00:00.000Z',
   },
   {
     id: 'farewell-concubine',
@@ -71,6 +79,8 @@ export const seedItems = [
     tags: ['国产', '经典'],
     createdAt: '2025-12-30T12:00:00.000Z',
     updatedAt: '2026-01-03T12:00:00.000Z',
+    startedAt: '2025-12-30T12:00:00.000Z',
+    finishedAt: '2025-12-30T12:00:00.000Z',
   },
   {
     id: 'spirited-away',
@@ -97,6 +107,8 @@ export const seedItems = [
     tags: ['科幻', '赛博朋克'],
     createdAt: '2026-11-11T12:00:00.000Z',
     updatedAt: '2026-11-13T12:00:00.000Z',
+    startedAt: '2026-11-11T12:00:00.000Z',
+    finishedAt: null,
   },
   {
     id: 'fantasy',
@@ -110,6 +122,8 @@ export const seedItems = [
     tags: ['华语', '流行'],
     createdAt: '2026-05-20T12:00:00.000Z',
     updatedAt: '2026-05-20T12:00:00.000Z',
+    startedAt: '2026-05-20T12:00:00.000Z',
+    finishedAt: '2026-05-20T12:00:00.000Z',
   },
   {
     id: 'ordinary-road',
@@ -136,6 +150,8 @@ export const seedItems = [
     tags: ['经典', '音乐'],
     createdAt: '2026-08-25T12:00:00.000Z',
     updatedAt: '2026-08-26T12:00:00.000Z',
+    startedAt: '2026-08-25T12:00:00.000Z',
+    finishedAt: '2026-08-25T12:00:00.000Z',
   },
 ].map((item) => ({
   ...item,

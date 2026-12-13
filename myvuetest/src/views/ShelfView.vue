@@ -3,10 +3,14 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useShelfStore } from '@/stores/shelf'
 import MediaCard from '@/components/MediaCard.vue'
+import MediaRow from '@/components/MediaRow.vue'
+import ViewSwitch from '@/components/ViewSwitch.vue'
 import BaseModal from '@/components/BaseModal.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import StarRating from '@/components/StarRating.vue'
 import { SORTS, STATUSES, TYPES, statusMeta } from '@/utils/constants'
+import { parseTags } from '@/utils/tags'
+import { normalizeView, withViewQuery } from '@/utils/view'
 
 const store = useShelfStore()
 const route = useRoute()
@@ -16,11 +20,12 @@ function normalizeType(value) {
   return TYPES.some((type) => type.key === value) ? value : 'all'
 }
 
-const keyword = ref('')
-const debouncedKeyword = ref('')
+const keyword = ref(typeof route.query.keyword === 'string' ? route.query.keyword : '')
+const debouncedKeyword = ref(keyword.value)
 const selectedType = ref(normalizeType(route.query.type))
 const selectedStatus = ref('all')
 const sortBy = ref('recent')
+const viewMode = ref(normalizeView(route.query.view))
 const showAdd = ref(false)
 const formError = ref('')
 const submitting = ref(false)
@@ -39,6 +44,29 @@ watch(
     selectedType.value = normalizeType(value)
   },
 )
+
+watch(
+  () => route.query.keyword,
+  (value) => {
+    const next = typeof value === 'string' ? value : ''
+    if (next === debouncedKeyword.value) return
+    keyword.value = next
+    debouncedKeyword.value = next
+  },
+)
+
+watch(
+  () => route.query.view,
+  (value) => {
+    viewMode.value = normalizeView(value)
+  },
+)
+
+// 视图记在 URL 上：刷新、前进后退和分享链接都能保持，不写浏览器存储
+watch(viewMode, (value) => {
+  if (normalizeView(route.query.view) === value) return
+  router.replace({ name: 'shelf', query: withViewQuery(route.query, value) })
+})
 
 watch(selectedType, (value) => {
   if (normalizeType(route.query.type) === value) return
@@ -119,7 +147,13 @@ function emptyForm() {
     status: 'wish',
     rating: 0,
     note: '',
+    tagsText: '',
   }
+}
+
+// 标签输入框用逗号 / 顿号 / 分号分隔，提交前统一整理成数组
+function parseFormTags(value) {
+  return parseTags(value)
 }
 
 const form = ref(emptyForm())
@@ -139,7 +173,7 @@ async function submitAdd() {
   submitting.value = true
   formError.value = ''
   try {
-    const item = await store.addItem(form.value)
+    const item = await store.addItem({ ...form.value, tags: parseFormTags(form.value.tagsText) })
     showAdd.value = false
     router.push({ name: 'detail', params: { id: item.id } })
   } catch (err) {
@@ -174,6 +208,7 @@ async function submitAdd() {
           v-tip="'按标题、作者、标签或备注搜索，输入后自动筛选'"
         />
       </label>
+      <ViewSwitch v-model="viewMode" />
       <select v-model="sortBy" class="select sort" aria-label="排序方式" v-tip="'选择列表的排序方式'">
         <option v-for="sort in SORTS" :key="sort.key" :value="sort.key">{{ sort.label }}</option>
       </select>
@@ -211,8 +246,13 @@ async function submitAdd() {
 
     <p v-if="store.error" class="form-error">⚠️ {{ store.error }}</p>
 
-    <section v-if="store.items.length" class="shelf-grid" :class="{ 'is-loading': store.loading }">
-      <MediaCard v-for="item in store.items" :key="item.id" :item="item" />
+    <section v-if="store.items.length" class="shelf-results" :class="{ 'is-loading': store.loading }">
+      <div v-if="viewMode === 'card'" class="shelf-grid">
+        <MediaCard v-for="item in store.items" :key="item.id" :item="item" />
+      </div>
+      <div v-else class="shelf-list">
+        <MediaRow v-for="item in store.items" :key="item.id" :item="item" />
+      </div>
     </section>
 
     <div v-if="store.hasMore" class="load-more">
@@ -273,6 +313,17 @@ async function submitAdd() {
             <span>年份</span>
             <input v-model="form.year" class="input" type="number" min="1800" max="2100" placeholder="选填" />
           </label>
+        </div>
+
+        <div class="field">
+          <span>标签</span>
+          <input
+            v-model="form.tagsText"
+            class="input"
+            type="text"
+            placeholder="用逗号分隔，例如：科幻、经典、通勤路上"
+            v-tip="'多个标签用逗号、顿号或分号分隔，最多 20 个'"
+          />
         </div>
 
         <div class="field">
@@ -347,16 +398,25 @@ async function submitAdd() {
   flex-wrap: wrap;
 }
 
+.shelf-results {
+  transition: opacity 0.18s ease;
+}
+
+.shelf-results.is-loading {
+  opacity: 0.6;
+  pointer-events: none;
+}
+
 .shelf-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
-  transition: opacity 0.18s ease;
 }
 
-.shelf-grid.is-loading {
-  opacity: 0.6;
-  pointer-events: none;
+.shelf-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .load-more {

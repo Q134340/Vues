@@ -188,6 +188,21 @@ onBeforeUnmount(() => clearTimeout(flashTimer))
       </p>
     </section>
 
+    <section class="card setting-card">
+      <div class="setting-head">
+        <div class="setting-copy">
+          <h2>回收站</h2>
+          <p class="muted small">删除的收藏会先进入回收站，可以恢复或永久删除。</p>
+        </div>
+        <div class="data-pill">{{ store.trashCount }} 条</div>
+      </div>
+      <div class="setting-actions">
+        <RouterLink to="/trash" class="btn" v-tip="'查看、恢复或永久删除已删除的收藏'">
+          打开回收站 →
+        </RouterLink>
+      </div>
+    </section>
+
     <section class="card setting-card danger-card">
       <div class="setting-copy">
         <h2>危险操作</h2>

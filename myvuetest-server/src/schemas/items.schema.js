@@ -16,7 +16,7 @@ const noteSchema = z.string().max(10000, '备注最多 10000 个字符')
 const tagsSchema = z.array(tagSchema).max(20, '最多 20 个标签')
 const coverUrlSchema = z.string().trim().max(500, '封面地址最多 500 个字符')
 
-export const itemCreateSchema = z
+const itemCreateBaseSchema = z
   .object({
     title: titleSchema,
     type: typeEnum.default('book'),
@@ -29,6 +29,8 @@ export const itemCreateSchema = z
     coverUrl: coverUrlSchema.nullable().optional(),
   })
   .strict()
+
+export const itemCreateSchema = itemCreateBaseSchema
 
 export const itemUpdateSchema = z
   .object({
@@ -54,11 +56,14 @@ export const itemQuerySchema = z.object({
   size: z.coerce.number().int().min(1).max(100).default(12),
 })
 
-// 导入要兼容本应用导出的文件：额外带上 id 与时间字段时忽略它们
-const itemImportItemSchema = itemCreateSchema.extend({
+// 导入要兼容本应用导出的文件：额外带上 id 与时间字段时保留可识别的时间
+const itemImportItemSchema = itemCreateBaseSchema.extend({
   id: z.string().max(32).optional(),
+  startedAt: z.string().datetime({ offset: true }).nullable().optional(),
+  finishedAt: z.string().datetime({ offset: true }).nullable().optional(),
   createdAt: z.string().optional(),
   updatedAt: z.string().optional(),
+  deletedAt: z.string().nullable().optional(),
 })
 
 export const itemImportSchema = z

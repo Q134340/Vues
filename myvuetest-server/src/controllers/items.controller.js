@@ -25,6 +25,26 @@ export async function remove(req, res) {
   res.status(204).end()
 }
 
+export async function trash(req, res) {
+  const items = await itemsService.listTrash(req.userId)
+  res.json({ items })
+}
+
+export async function restore(req, res) {
+  const item = await itemsService.restoreItem(req.userId, req.params.id)
+  res.json(item)
+}
+
+export async function removePermanently(req, res) {
+  await itemsService.deleteItemPermanently(req.userId, req.params.id)
+  res.status(204).end()
+}
+
+export async function emptyTrash(req, res) {
+  const deleted = await itemsService.emptyTrash(req.userId)
+  res.json({ deleted })
+}
+
 export async function random(req, res) {
   const item = await itemsService.randomItem(req.userId)
   res.json(item)

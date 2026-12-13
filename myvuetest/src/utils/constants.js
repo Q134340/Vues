@@ -10,7 +10,7 @@ export const STATUSES = [
   { key: 'done', label: '看完', emoji: '✅', color: '#2fbf71' },
 ]
 
-// 不同载体用不同的进度说法：书是读，影视是看，音乐是听
+// 不同载体的状态说法：书是读，影视是看，音乐是听
 export const STATUS_LABELS = {
   book: { wish: '想读', doing: '在读', done: '读完' },
   movie: { wish: '想看', doing: '在看', done: '看完' },

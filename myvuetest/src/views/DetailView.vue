@@ -7,6 +7,7 @@ import StarRating from '@/components/StarRating.vue'
 import BaseModal from '@/components/BaseModal.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import { STATUSES, TYPES, statusMeta, typeMeta } from '@/utils/constants'
+import { parseTags, formatTags } from '@/utils/tags'
 
 const props = defineProps({
   id: { type: String, required: true },
@@ -37,6 +38,7 @@ function flash(text) {
 }
 
 const noteDraft = ref('')
+
 watch(
   () => item.value?.id,
   () => {
@@ -131,7 +133,7 @@ async function confirmDelete() {
 const showEdit = ref(false)
 const savingEdit = ref(false)
 const editError = ref('')
-const editForm = ref({ title: '', type: 'book', creator: '', year: '' })
+const editForm = ref({ title: '', type: 'book', creator: '', year: '', tagsText: '' })
 
 function openEdit() {
   if (!item.value) return
@@ -140,6 +142,7 @@ function openEdit() {
     type: item.value.type,
     creator: item.value.creator,
     year: item.value.year ?? '',
+    tagsText: formatTags(item.value.tags),
   }
   editError.value = ''
   showEdit.value = true
@@ -159,6 +162,7 @@ async function saveEdit() {
       type: editForm.value.type,
       creator: editForm.value.creator.trim(),
       year: editForm.value.year === '' ? null : Number(editForm.value.year),
+      tags: parseTags(editForm.value.tagsText),
     })
     showEdit.value = false
     flash('信息已更新')
@@ -228,14 +232,22 @@ onBeforeUnmount(() => {
           </p>
 
           <div v-if="item.tags?.length" class="tags">
-            <span v-for="tag in item.tags" :key="tag" class="tag"># {{ tag }}</span>
+            <RouterLink
+              v-for="tag in item.tags"
+              :key="tag"
+              :to="{ name: 'shelf', query: { keyword: tag } }"
+              class="tag"
+              v-tip="`按标签「${tag}」筛选收藏库`"
+            >
+              # {{ tag }}
+            </RouterLink>
           </div>
 
           <div class="panel card">
             <div class="panel-split">
               <div>
-                <h2 class="panel-title">进度状态</h2>
-                <p class="muted small">切换状态后，统计页会同步更新。</p>
+                <h2 class="panel-title">收藏状态</h2>
+                <p class="muted small">切换状态后，开始与完成时间会自动记录，统计页同步更新。</p>
               </div>
               <div class="status-switch">
                 <button
@@ -251,6 +263,10 @@ onBeforeUnmount(() => {
                 </button>
               </div>
             </div>
+            <p class="date-meta muted small">
+              开始于 {{ formatDate(item.startedAt) }}
+              <template v-if="item.finishedAt"> · 完成于 {{ formatDate(item.finishedAt) }}</template>
+            </p>
           </div>
 
           <div class="panel card">
@@ -287,7 +303,7 @@ onBeforeUnmount(() => {
             <button type="button" class="btn" v-tip="'修改标题、类型、作者和年份'" @click="openEdit">
               ✏️ 编辑信息
             </button>
-            <button type="button" class="btn btn-danger" v-tip="'删除这条收藏，会先弹出确认'" @click="showDelete = true">
+            <button type="button" class="btn btn-danger" v-tip="'会先进入回收站，可以恢复'" @click="showDelete = true">
               删除这条收藏
             </button>
           </div>
@@ -325,6 +341,16 @@ onBeforeUnmount(() => {
             <input v-model="editForm.creator" class="input" type="text" placeholder="选填" />
           </label>
 
+          <label class="field">
+            <span>标签</span>
+            <input
+              v-model="editForm.tagsText"
+              class="input"
+              type="text"
+              placeholder="用逗号分隔，例如：科幻、经典"
+            />
+          </label>
+
           <p class="form-hint">切换类型后，原来的静态封面会替换为自动生成的动态封面。</p>
           <p v-if="editError" class="form-error">⚠️ {{ editError }}</p>
 
@@ -345,8 +371,8 @@ onBeforeUnmount(() => {
         </template>
       </BaseModal>
 
-      <BaseModal v-model="showDelete" title="确认删除" width="420px">
-        <p>确定要删除《{{ item.title }}》吗？删除后无法恢复。</p>
+      <BaseModal v-model="showDelete" title="移入回收站" width="420px">
+        <p>确定要删除《{{ item.title }}》吗？条目会先进入回收站，之后可以在设置页恢复。</p>
         <template #footer>
           <button type="button" class="btn btn-ghost" v-tip="'保留这条收藏'" @click="showDelete = false">取消</button>
           <button type="button" class="btn btn-danger" v-tip="'删除后无法恢复'" @click="confirmDelete">确认删除</button>
@@ -506,6 +532,10 @@ onBeforeUnmount(() => {
 .panel-title {
   font-size: 1rem;
   font-weight: 700;
+}
+
+.date-meta {
+  margin-top: 8px;
 }
 
 .status-switch {
