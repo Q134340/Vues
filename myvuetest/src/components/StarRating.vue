@@ -29,7 +29,10 @@ function pick(score) {
       :class="{ on: score <= display }"
       :disabled="readonly"
       :aria-label="`${score} 星`"
+<<<<<<< HEAD
       v-tip="readonly ? '' : `点亮 ${score} 星，再点一次可清零`"
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
       @mouseenter="!readonly && (hovered = score)"
       @focus="!readonly && (hovered = score)"
       @blur="hovered = 0"

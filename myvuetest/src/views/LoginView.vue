@@ -70,7 +70,11 @@ async function submit() {
       <span class="eyebrow">MINI SHELF</span>
       <h1>把喜欢的书、影、音<br />收进同一个地方</h1>
       <p class="intro-desc">
+<<<<<<< HEAD
         多用户收藏管理：每个人都有自己的收藏库和评分。数据保存在 MySQL，换设备登录同一账号也能看到。
+=======
+        多用户收藏管理：每个人都有自己的收藏库、评分和阅读进度。数据保存在 MySQL，换设备登录同一账号也能看到。
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
       </p>
       <ul class="intro-list">
         <li><span>📚</span> 图书、电影、音乐统一管理</li>
@@ -92,7 +96,10 @@ async function submit() {
           :class="{ active: isLogin }"
           role="tab"
           :aria-selected="isLogin"
+<<<<<<< HEAD
           v-tip="'使用已有账号登录'"
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
           @click="switchMode('login')"
         >
           登录
@@ -103,7 +110,10 @@ async function submit() {
           :class="{ active: !isLogin }"
           role="tab"
           :aria-selected="!isLogin"
+<<<<<<< HEAD
           v-tip="'创建一个新的收藏账号'"
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
           @click="switchMode('register')"
         >
           注册
@@ -150,12 +160,16 @@ async function submit() {
 
         <p v-if="error" class="form-error" role="alert">⚠️ {{ error }}</p>
 
+<<<<<<< HEAD
         <button
           type="submit"
           class="btn btn-primary login-submit"
           :disabled="auth.loading"
           v-tip="isLogin ? '登录并进入收藏馆' : '创建账号并自动登录'"
         >
+=======
+        <button type="submit" class="btn btn-primary login-submit" :disabled="auth.loading">
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
           {{ auth.loading ? '请稍候…' : submitLabel }}
         </button>
       </form>
@@ -165,9 +179,13 @@ async function submit() {
           <strong>想先看看效果？</strong>
           <span class="muted small">演示账号 demo / demo123456</span>
         </div>
+<<<<<<< HEAD
         <button type="button" class="btn btn-sm" v-tip="'自动填入演示账号 demo / demo123456'" @click="fillDemo">
           填入演示账号
         </button>
+=======
+        <button type="button" class="btn btn-sm" @click="fillDemo">填入演示账号</button>
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
       </div>
     </section>
   </div>

@@ -518,6 +518,7 @@ img {
   color: var(--text-faint);
 }
 
+<<<<<<< HEAD
 /* 全局悬停提示，由 v-tip 指令创建 */
 .app-tooltip {
   position: fixed;
@@ -574,6 +575,8 @@ img {
   top: -3px;
 }
 
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 @media (max-width: 720px) {
   .container {
     width: min(1120px, 100% - 32px);

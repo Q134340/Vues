@@ -45,9 +45,12 @@ model MediaItem {
   rating      Int        @default(0) @db.TinyInt
   note        String?    @db.Text
   coverUrl    String?    @map("cover_url") @db.VarChar(500)
+<<<<<<< HEAD
   startedAt   DateTime?  @map("started_at") @db.DateTime(3)
   finishedAt  DateTime?  @map("finished_at") @db.DateTime(3)
   deletedAt   DateTime?  @map("deleted_at") @db.DateTime(3)
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
   createdAt   DateTime   @default(now()) @map("created_at") @db.DateTime(3)
   updatedAt   DateTime   @updatedAt @map("updated_at") @db.DateTime(3)
 
@@ -57,7 +60,10 @@ model MediaItem {
   @@index([userId, type])
   @@index([userId, status])
   @@index([userId, createdAt])
+<<<<<<< HEAD
   @@index([userId, deletedAt])
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
   @@map("media_item")
 }
 

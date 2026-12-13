@@ -48,6 +48,7 @@ async function attachTags(client, mediaItemId, tags, userId) {
 }
 
 function toCreateData(userId, data) {
+<<<<<<< HEAD
   const status = data.status.toUpperCase()
   const now = new Date()
 
@@ -69,23 +70,36 @@ function toCreateData(userId, data) {
         ? now
         : null
 
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
   return {
     userId,
     title: data.title,
     type: data.type.toUpperCase(),
     creator: data.creator || null,
     releaseYear: data.year ?? null,
+<<<<<<< HEAD
     status,
     rating: data.rating,
     note: data.note || null,
     coverUrl: data.coverUrl ?? null,
     startedAt,
     finishedAt,
+=======
+    status: data.status.toUpperCase(),
+    rating: data.rating,
+    note: data.note || null,
+    coverUrl: data.coverUrl ?? null,
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
   }
 }
 
 export async function listItems(userId, query) {
+<<<<<<< HEAD
   const where = { userId, deletedAt: null }
+=======
+  const where = { userId }
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 
   if (query.type) where.type = query.type.toUpperCase()
   if (query.status) where.status = query.status.toUpperCase()
@@ -129,7 +143,11 @@ export async function listItems(userId, query) {
 
 export async function getItem(userId, id) {
   const item = await prisma.mediaItem.findFirst({
+<<<<<<< HEAD
     where: { id, userId, deletedAt: null },
+=======
+    where: { id, userId },
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
     include: itemInclude,
   })
 
@@ -152,9 +170,13 @@ export async function createItem(userId, data) {
 }
 
 export async function updateItem(userId, id, patch) {
+<<<<<<< HEAD
   const existing = await prisma.mediaItem.findFirst({
     where: { id, userId, deletedAt: null },
   })
+=======
+  const existing = await prisma.mediaItem.findFirst({ where: { id, userId } })
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
   if (!existing) throw ApiError.notFound('找不到这条收藏')
 
   const data = {}
@@ -174,6 +196,7 @@ export async function updateItem(userId, id, patch) {
   if (patch.coverUrl !== undefined) data.coverUrl = patch.coverUrl || null
   if (typeChanged) data.coverUrl = null
 
+<<<<<<< HEAD
   if (patch.status !== undefined) {
     const now = new Date()
     if (data.status === 'DOING') {
@@ -188,6 +211,8 @@ export async function updateItem(userId, id, patch) {
     }
   }
 
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
   await prisma.$transaction(async (tx) => {
     await tx.mediaItem.update({ where: { id }, data })
     if (patch.tags !== undefined) {
@@ -199,6 +224,7 @@ export async function updateItem(userId, id, patch) {
 }
 
 export async function removeItem(userId, id) {
+<<<<<<< HEAD
   const result = await prisma.mediaItem.updateMany({
     where: { id, userId, deletedAt: null },
     data: { deletedAt: new Date() },
@@ -239,6 +265,12 @@ export async function emptyTrash(userId) {
   return result.count
 }
 
+=======
+  const result = await prisma.mediaItem.deleteMany({ where: { id, userId } })
+  if (result.count === 0) throw ApiError.notFound('找不到这条收藏')
+}
+
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 export async function clearItems(userId) {
   const result = await prisma.mediaItem.deleteMany({ where: { userId } })
   return result.count
@@ -247,7 +279,11 @@ export async function clearItems(userId) {
 export async function randomItem(userId) {
   const rows = await prisma.$queryRaw`
     SELECT id FROM media_item
+<<<<<<< HEAD
     WHERE user_id = ${userId} AND deleted_at IS NULL
+=======
+    WHERE user_id = ${userId}
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
     ORDER BY RAND()
     LIMIT 1
   `
@@ -258,7 +294,11 @@ export async function randomItem(userId) {
 
 export async function exportItems(userId) {
   const items = await prisma.mediaItem.findMany({
+<<<<<<< HEAD
     where: { userId, deletedAt: null },
+=======
+    where: { userId },
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
     include: itemInclude,
     orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
   })
@@ -269,7 +309,11 @@ export async function exportItems(userId) {
 export async function importItems(userId, list) {
   await prisma.$transaction(
     async (tx) => {
+<<<<<<< HEAD
       await tx.mediaItem.deleteMany({ where: { userId, deletedAt: null } })
+=======
+      await tx.mediaItem.deleteMany({ where: { userId } })
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 
       for (const raw of list) {
         const { tags = [], ...rest } = raw
@@ -305,8 +349,11 @@ export async function resetItems(userId) {
             rating: item.rating,
             note: item.note,
             coverUrl: item.coverUrl,
+<<<<<<< HEAD
             startedAt: item.startedAt ? new Date(item.startedAt) : null,
             finishedAt: item.finishedAt ? new Date(item.finishedAt) : null,
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
             createdAt: new Date(item.createdAt),
             updatedAt: new Date(item.updatedAt),
             tags: { create: tagNestedCreate(item.tags, userId) },

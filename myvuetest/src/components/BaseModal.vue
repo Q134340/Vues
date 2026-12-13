@@ -40,7 +40,11 @@ onBeforeUnmount(() => {
         <div class="modal-panel" :style="{ maxWidth: width }" role="dialog" aria-modal="true">
           <header class="modal-head">
             <h3>{{ title }}</h3>
+<<<<<<< HEAD
             <button type="button" class="modal-close" aria-label="关闭" v-tip="'关闭窗口（Esc）'" @click="close">✕</button>
+=======
+            <button type="button" class="modal-close" aria-label="关闭" @click="close">✕</button>
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
           </header>
           <div class="modal-body">
             <slot />

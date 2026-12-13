@@ -23,7 +23,11 @@ Express 5 + Prisma 6 + MySQL 8 的 REST API，为 `../myvuetest` 提供认证、
 ```bash
 npm install
 npm run db:migrate    # prisma migrate dev
+<<<<<<< HEAD
 npm run db:seed       # 演示账号 demo / demo123456 + 10 条数据（含起止时间）
+=======
+npm run db:seed       # 演示账号 demo / demo123456 + 10 条数据
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 ```
 
 ## 开发
@@ -52,7 +56,11 @@ src\
 ├─ services\
 ├─ schemas\        # Zod
 └─ utils\serialize.js
+<<<<<<< HEAD
 tests\             # auth / items（含统计、隔离、回收站、导入回滚）
+=======
+tests\             # auth / items / stats / 隔离 / 导入回滚
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 ```
 
 ## API 摘要
@@ -60,6 +68,7 @@ tests\             # auth / items（含统计、隔离、回收站、导入回�
 - `POST /api/auth/register`、`POST /api/auth/login`、`POST /api/auth/logout`
 - `GET /api/auth/me`、`PATCH /api/auth/preferences`
 - `GET /api/items`（`type` / `status` / `keyword` / `sort` / `page` / `size`）
+<<<<<<< HEAD
 - `GET /api/items/:id`、`POST /api/items`、`PATCH /api/items/:id`
 - `DELETE /api/items/:id`（软删除，移入回收站）
 - `GET /api/items/trash`、`POST /api/items/:id/restore`、`DELETE /api/items/:id/permanent`、`DELETE /api/items/trash`
@@ -74,3 +83,11 @@ tests\             # auth / items（含统计、隔离、回收站、导入回�
 - 状态切到 `doing` 时自动写入 `startedAt`，切到 `done` 时自动写入 `finishedAt`，切回 `wish` 时清空两者；
 - 删除为软删除，条目进入回收站；只有 `/api/items/trash` 能读到已删除条目，恢复后回到普通列表；
 - 类型变更时清空 `cover_url`，由前端回退到动态封面。
+=======
+- `GET /api/items/:id`、`POST /api/items`、`PATCH /api/items/:id`、`DELETE /api/items/:id`
+- `GET /api/items/random`、`GET /api/items/export`、`POST /api/items/import`
+- `POST /api/items/reset`、`DELETE /api/items`
+- `GET /api/stats/summary`
+
+枚举在数据库存大写，接口出入参使用小写；所有条目操作都带 `userId` 过滤。详细契约见根目录 `AGENTS.md`。
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c

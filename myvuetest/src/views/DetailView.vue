@@ -7,7 +7,10 @@ import StarRating from '@/components/StarRating.vue'
 import BaseModal from '@/components/BaseModal.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import { STATUSES, TYPES, statusMeta, typeMeta } from '@/utils/constants'
+<<<<<<< HEAD
 import { parseTags, formatTags } from '@/utils/tags'
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 
 const props = defineProps({
   id: { type: String, required: true },
@@ -38,7 +41,10 @@ function flash(text) {
 }
 
 const noteDraft = ref('')
+<<<<<<< HEAD
 
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 watch(
   () => item.value?.id,
   () => {
@@ -133,7 +139,11 @@ async function confirmDelete() {
 const showEdit = ref(false)
 const savingEdit = ref(false)
 const editError = ref('')
+<<<<<<< HEAD
 const editForm = ref({ title: '', type: 'book', creator: '', year: '', tagsText: '' })
+=======
+const editForm = ref({ title: '', type: 'book', creator: '', year: '' })
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 
 function openEdit() {
   if (!item.value) return
@@ -142,7 +152,10 @@ function openEdit() {
     type: item.value.type,
     creator: item.value.creator,
     year: item.value.year ?? '',
+<<<<<<< HEAD
     tagsText: formatTags(item.value.tags),
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
   }
   editError.value = ''
   showEdit.value = true
@@ -162,7 +175,10 @@ async function saveEdit() {
       type: editForm.value.type,
       creator: editForm.value.creator.trim(),
       year: editForm.value.year === '' ? null : Number(editForm.value.year),
+<<<<<<< HEAD
       tags: parseTags(editForm.value.tagsText),
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
     })
     showEdit.value = false
     flash('信息已更新')
@@ -186,7 +202,11 @@ onBeforeUnmount(() => {
     </div>
 
     <template v-else-if="item">
+<<<<<<< HEAD
       <RouterLink to="/shelf" class="back-link" v-tip="'返回收藏库列表'">← 返回收藏库</RouterLink>
+=======
+      <RouterLink to="/shelf" class="back-link">← 返回收藏库</RouterLink>
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 
       <div class="detail-grid">
         <aside class="cover-panel">
@@ -232,6 +252,7 @@ onBeforeUnmount(() => {
           </p>
 
           <div v-if="item.tags?.length" class="tags">
+<<<<<<< HEAD
             <RouterLink
               v-for="tag in item.tags"
               :key="tag"
@@ -241,13 +262,21 @@ onBeforeUnmount(() => {
             >
               # {{ tag }}
             </RouterLink>
+=======
+            <span v-for="tag in item.tags" :key="tag" class="tag"># {{ tag }}</span>
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
           </div>
 
           <div class="panel card">
             <div class="panel-split">
               <div>
+<<<<<<< HEAD
                 <h2 class="panel-title">收藏状态</h2>
                 <p class="muted small">切换状态后，开始与完成时间会自动记录，统计页同步更新。</p>
+=======
+                <h2 class="panel-title">进度状态</h2>
+                <p class="muted small">切换状态后，统计页会同步更新。</p>
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
               </div>
               <div class="status-switch">
                 <button
@@ -256,17 +285,23 @@ onBeforeUnmount(() => {
                   type="button"
                   class="status-btn"
                   :class="{ active: item.status === option.key }"
+<<<<<<< HEAD
                   v-tip="`把状态改为「${statusLabel(option.key)}」`"
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
                   @click="setStatus(option.key)"
                 >
                   {{ option.emoji }} {{ statusLabel(option.key) }}
                 </button>
               </div>
             </div>
+<<<<<<< HEAD
             <p class="date-meta muted small">
               开始于 {{ formatDate(item.startedAt) }}
               <template v-if="item.finishedAt"> · 完成于 {{ formatDate(item.finishedAt) }}</template>
             </p>
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
           </div>
 
           <div class="panel card">
@@ -299,6 +334,7 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="actions">
+<<<<<<< HEAD
             <RouterLink to="/shelf" class="btn" v-tip="'回到收藏库列表'">返回列表</RouterLink>
             <button type="button" class="btn" v-tip="'修改标题、类型、作者和年份'" @click="openEdit">
               ✏️ 编辑信息
@@ -306,6 +342,11 @@ onBeforeUnmount(() => {
             <button type="button" class="btn btn-danger" v-tip="'会先进入回收站，可以恢复'" @click="showDelete = true">
               删除这条收藏
             </button>
+=======
+            <RouterLink to="/shelf" class="btn">返回列表</RouterLink>
+            <button type="button" class="btn" @click="openEdit">✏️ 编辑信息</button>
+            <button type="button" class="btn btn-danger" @click="showDelete = true">删除这条收藏</button>
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
           </div>
         </section>
       </div>
@@ -341,6 +382,7 @@ onBeforeUnmount(() => {
             <input v-model="editForm.creator" class="input" type="text" placeholder="选填" />
           </label>
 
+<<<<<<< HEAD
           <label class="field">
             <span>标签</span>
             <input
@@ -351,6 +393,8 @@ onBeforeUnmount(() => {
             />
           </label>
 
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
           <p class="form-hint">切换类型后，原来的静态封面会替换为自动生成的动态封面。</p>
           <p v-if="editError" class="form-error">⚠️ {{ editError }}</p>
 
@@ -358,6 +402,7 @@ onBeforeUnmount(() => {
         </form>
 
         <template #footer>
+<<<<<<< HEAD
           <button type="button" class="btn btn-ghost" v-tip="'放弃修改并关闭窗口'" @click="showEdit = false">取消</button>
           <button
             type="button"
@@ -366,16 +411,28 @@ onBeforeUnmount(() => {
             v-tip="'保存标题、类型、作者和年份'"
             @click="saveEdit"
           >
+=======
+          <button type="button" class="btn btn-ghost" @click="showEdit = false">取消</button>
+          <button type="button" class="btn btn-primary" :disabled="savingEdit" @click="saveEdit">
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
             {{ savingEdit ? '保存中…' : '保存修改' }}
           </button>
         </template>
       </BaseModal>
 
+<<<<<<< HEAD
       <BaseModal v-model="showDelete" title="移入回收站" width="420px">
         <p>确定要删除《{{ item.title }}》吗？条目会先进入回收站，之后可以在设置页恢复。</p>
         <template #footer>
           <button type="button" class="btn btn-ghost" v-tip="'保留这条收藏'" @click="showDelete = false">取消</button>
           <button type="button" class="btn btn-danger" v-tip="'删除后无法恢复'" @click="confirmDelete">确认删除</button>
+=======
+      <BaseModal v-model="showDelete" title="确认删除" width="420px">
+        <p>确定要删除《{{ item.title }}》吗？删除后无法恢复。</p>
+        <template #footer>
+          <button type="button" class="btn btn-ghost" @click="showDelete = false">取消</button>
+          <button type="button" class="btn btn-danger" @click="confirmDelete">确认删除</button>
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
         </template>
       </BaseModal>
     </template>
@@ -388,8 +445,13 @@ onBeforeUnmount(() => {
           :description="notFound ? '它可能已经被删除，或者链接不正确。' : loadError"
         >
           <div class="empty-actions">
+<<<<<<< HEAD
             <RouterLink to="/shelf" class="btn btn-primary btn-sm" v-tip="'回到收藏库列表'">回到收藏库</RouterLink>
             <button v-if="!notFound" type="button" class="btn btn-sm" v-tip="'重新请求这条收藏'" @click="load">重试</button>
+=======
+            <RouterLink to="/shelf" class="btn btn-primary btn-sm">回到收藏库</RouterLink>
+            <button v-if="!notFound" type="button" class="btn btn-sm" @click="load">重试</button>
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
           </div>
         </EmptyState>
       </div>
@@ -534,10 +596,13 @@ onBeforeUnmount(() => {
   font-weight: 700;
 }
 
+<<<<<<< HEAD
 .date-meta {
   margin-top: 8px;
 }
 
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 .status-switch {
   display: flex;
   gap: 6px;

@@ -133,7 +133,11 @@ onBeforeUnmount(() => clearTimeout(flashTimer))
             · 收藏、评分、主题都保存在数据库
           </p>
         </div>
+<<<<<<< HEAD
         <button type="button" class="btn" v-tip="'退出当前账号，数据仍保存在数据库'" @click="logout">退出登录</button>
+=======
+        <button type="button" class="btn" @click="logout">退出登录</button>
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
       </div>
     </section>
 
@@ -150,7 +154,10 @@ onBeforeUnmount(() => clearTimeout(flashTimer))
           role="switch"
           :aria-checked="isDark"
           aria-label="切换深色模式"
+<<<<<<< HEAD
           v-tip="`切换到${isDark ? '浅色' : '深色'}模式，选择会保存到账号`"
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
           @click="toggleTheme"
         >
           <span class="switch-knob"></span>
@@ -168,12 +175,19 @@ onBeforeUnmount(() => clearTimeout(flashTimer))
       </div>
 
       <div class="setting-actions">
+<<<<<<< HEAD
         <button type="button" class="btn" :disabled="busy" v-tip="'下载当前账号全部收藏的 JSON 备份'" @click="exportData">
           {{ busy ? '导出中…' : '⬇️ 导出 JSON' }}
         </button>
         <button type="button" class="btn" v-tip="'用 JSON 文件覆盖当前账号的全部收藏'" @click="triggerImport">
           ⬆️ 导入 JSON
         </button>
+=======
+        <button type="button" class="btn" :disabled="busy" @click="exportData">
+          {{ busy ? '导出中…' : '⬇️ 导出 JSON' }}
+        </button>
+        <button type="button" class="btn" @click="triggerImport">⬆️ 导入 JSON</button>
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
         <input
           ref="fileInput"
           type="file"
@@ -188,6 +202,7 @@ onBeforeUnmount(() => clearTimeout(flashTimer))
       </p>
     </section>
 
+<<<<<<< HEAD
     <section class="card setting-card">
       <div class="setting-head">
         <div class="setting-copy">
@@ -203,18 +218,25 @@ onBeforeUnmount(() => clearTimeout(flashTimer))
       </div>
     </section>
 
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
     <section class="card setting-card danger-card">
       <div class="setting-copy">
         <h2>危险操作</h2>
         <p class="muted small">以下操作会直接修改数据库中的收藏，请谨慎使用。</p>
       </div>
       <div class="setting-actions">
+<<<<<<< HEAD
         <button type="button" class="btn" v-tip="'用内置示例数据覆盖当前收藏'" @click="confirmAction = 'reset'">
           恢复示例数据
         </button>
         <button type="button" class="btn btn-danger" v-tip="'删除当前账号的全部收藏'" @click="confirmAction = 'clear'">
           清空全部收藏
         </button>
+=======
+        <button type="button" class="btn" @click="confirmAction = 'reset'">恢复示例数据</button>
+        <button type="button" class="btn btn-danger" @click="confirmAction = 'clear'">清空全部收藏</button>
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
       </div>
     </section>
 
@@ -241,6 +263,7 @@ onBeforeUnmount(() => clearTimeout(flashTimer))
       </p>
       <p v-else>当前的 {{ store.total }} 条收藏会被内置的示例数据覆盖。</p>
       <template #footer>
+<<<<<<< HEAD
         <button
           type="button"
           class="btn btn-ghost"
@@ -250,12 +273,18 @@ onBeforeUnmount(() => clearTimeout(flashTimer))
         >
           取消
         </button>
+=======
+        <button type="button" class="btn btn-ghost" :disabled="confirming" @click="showConfirm = false">取消</button>
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
         <button
           type="button"
           class="btn"
           :class="confirmAction === 'clear' ? 'btn-danger' : 'btn-primary'"
           :disabled="confirming"
+<<<<<<< HEAD
           v-tip="confirmAction === 'clear' ? '确认后无法恢复，建议先导出备份' : '确认用示例数据覆盖当前收藏'"
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
           @click="runConfirm"
         >
           {{ confirming ? '处理中…' : confirmAction === 'clear' ? '确认清空' : '恢复示例数据' }}

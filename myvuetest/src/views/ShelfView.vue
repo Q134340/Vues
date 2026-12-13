@@ -3,14 +3,20 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useShelfStore } from '@/stores/shelf'
 import MediaCard from '@/components/MediaCard.vue'
+<<<<<<< HEAD
 import MediaRow from '@/components/MediaRow.vue'
 import ViewSwitch from '@/components/ViewSwitch.vue'
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 import BaseModal from '@/components/BaseModal.vue'
 import EmptyState from '@/components/EmptyState.vue'
 import StarRating from '@/components/StarRating.vue'
 import { SORTS, STATUSES, TYPES, statusMeta } from '@/utils/constants'
+<<<<<<< HEAD
 import { parseTags } from '@/utils/tags'
 import { normalizeView, withViewQuery } from '@/utils/view'
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 
 const store = useShelfStore()
 const route = useRoute()
@@ -20,12 +26,20 @@ function normalizeType(value) {
   return TYPES.some((type) => type.key === value) ? value : 'all'
 }
 
+<<<<<<< HEAD
 const keyword = ref(typeof route.query.keyword === 'string' ? route.query.keyword : '')
 const debouncedKeyword = ref(keyword.value)
 const selectedType = ref(normalizeType(route.query.type))
 const selectedStatus = ref('all')
 const sortBy = ref('recent')
 const viewMode = ref(normalizeView(route.query.view))
+=======
+const keyword = ref('')
+const debouncedKeyword = ref('')
+const selectedType = ref(normalizeType(route.query.type))
+const selectedStatus = ref('all')
+const sortBy = ref('recent')
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 const showAdd = ref(false)
 const formError = ref('')
 const submitting = ref(false)
@@ -45,6 +59,7 @@ watch(
   },
 )
 
+<<<<<<< HEAD
 watch(
   () => route.query.keyword,
   (value) => {
@@ -68,6 +83,8 @@ watch(viewMode, (value) => {
   router.replace({ name: 'shelf', query: withViewQuery(route.query, value) })
 })
 
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 watch(selectedType, (value) => {
   if (normalizeType(route.query.type) === value) return
   const query = { ...route.query }
@@ -147,6 +164,7 @@ function emptyForm() {
     status: 'wish',
     rating: 0,
     note: '',
+<<<<<<< HEAD
     tagsText: '',
   }
 }
@@ -156,6 +174,11 @@ function parseFormTags(value) {
   return parseTags(value)
 }
 
+=======
+  }
+}
+
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 const form = ref(emptyForm())
 
 function openAdd() {
@@ -173,7 +196,11 @@ async function submitAdd() {
   submitting.value = true
   formError.value = ''
   try {
+<<<<<<< HEAD
     const item = await store.addItem({ ...form.value, tags: parseFormTags(form.value.tagsText) })
+=======
+    const item = await store.addItem(form.value)
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
     showAdd.value = false
     router.push({ name: 'detail', params: { id: item.id } })
   } catch (err) {
@@ -194,12 +221,17 @@ async function submitAdd() {
           共 {{ store.total }} 条收藏，当前筛选出 {{ store.pagination.total }} 条<template v-if="store.loading"> · 加载中…</template>。
         </p>
       </div>
+<<<<<<< HEAD
       <button type="button" class="btn btn-primary" v-tip="'新建一条书、影、音收藏'" @click="openAdd">＋ 添加收藏</button>
+=======
+      <button type="button" class="btn btn-primary" @click="openAdd">＋ 添加收藏</button>
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
     </header>
 
     <section class="toolbar card">
       <label class="search">
         <span aria-hidden="true">🔍</span>
+<<<<<<< HEAD
         <input
           v-model="keyword"
           class="input"
@@ -210,6 +242,11 @@ async function submitAdd() {
       </label>
       <ViewSwitch v-model="viewMode" />
       <select v-model="sortBy" class="select sort" aria-label="排序方式" v-tip="'选择列表的排序方式'">
+=======
+        <input v-model="keyword" class="input" type="search" placeholder="搜索标题、作者、标签或备注…" />
+      </label>
+      <select v-model="sortBy" class="select sort" aria-label="排序方式">
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
         <option v-for="sort in SORTS" :key="sort.key" :value="sort.key">{{ sort.label }}</option>
       </select>
     </section>
@@ -222,7 +259,10 @@ async function submitAdd() {
           type="button"
           class="chip"
           :class="{ active: selectedType === type.key }"
+<<<<<<< HEAD
           v-tip="type.key === 'all' ? '显示全部类型的收藏' : `只看${type.label}，共 ${type.count} 条`"
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
           @click="selectedType = type.key"
         >
           {{ type.emoji }} {{ type.label }} <span class="count">{{ type.count }}</span>
@@ -236,7 +276,10 @@ async function submitAdd() {
           type="button"
           class="tab"
           :class="{ active: selectedStatus === status.key }"
+<<<<<<< HEAD
           v-tip="status.key === 'all' ? '显示全部状态的收藏' : `只看「${status.label}」的收藏`"
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
           @click="selectedStatus = status.key"
         >
           {{ status.label }} {{ status.count }}
@@ -246,6 +289,7 @@ async function submitAdd() {
 
     <p v-if="store.error" class="form-error">⚠️ {{ store.error }}</p>
 
+<<<<<<< HEAD
     <section v-if="store.items.length" class="shelf-results" :class="{ 'is-loading': store.loading }">
       <div v-if="viewMode === 'card'" class="shelf-grid">
         <MediaCard v-for="item in store.items" :key="item.id" :item="item" />
@@ -257,6 +301,14 @@ async function submitAdd() {
 
     <div v-if="store.hasMore" class="load-more">
       <button type="button" class="btn" :disabled="store.loadingMore" v-tip="'继续加载剩余的收藏'" @click="store.loadMore()">
+=======
+    <section v-if="store.items.length" class="shelf-grid" :class="{ 'is-loading': store.loading }">
+      <MediaCard v-for="item in store.items" :key="item.id" :item="item" />
+    </section>
+
+    <div v-if="store.hasMore" class="load-more">
+      <button type="button" class="btn" :disabled="store.loadingMore" @click="store.loadMore()">
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
         {{ store.loadingMore ? '加载中…' : `加载更多（还有 ${store.pagination.total - store.items.length} 条）` }}
       </button>
     </div>
@@ -268,12 +320,17 @@ async function submitAdd() {
         :description="hasFilters ? '试试换个关键词，或者清空筛选条件。' : '添加第一条书影音，开始你的收藏之旅。'"
       >
         <div class="empty-actions">
+<<<<<<< HEAD
           <button v-if="hasFilters" type="button" class="btn btn-sm" v-tip="'清除搜索和筛选条件'" @click="clearFilters">
             清空筛选
           </button>
           <button type="button" class="btn btn-primary btn-sm" v-tip="'添加一条新的收藏'" @click="openAdd">
             ＋ 添加收藏
           </button>
+=======
+          <button v-if="hasFilters" type="button" class="btn btn-sm" @click="clearFilters">清空筛选</button>
+          <button type="button" class="btn btn-primary btn-sm" @click="openAdd">＋ 添加收藏</button>
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
         </div>
       </EmptyState>
     </section>
@@ -316,6 +373,7 @@ async function submitAdd() {
         </div>
 
         <div class="field">
+<<<<<<< HEAD
           <span>标签</span>
           <input
             v-model="form.tagsText"
@@ -327,6 +385,8 @@ async function submitAdd() {
         </div>
 
         <div class="field">
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
           <span>评分</span>
           <StarRating v-model="form.rating" size="1.3rem" show-value />
         </div>
@@ -344,6 +404,7 @@ async function submitAdd() {
       </form>
 
       <template #footer>
+<<<<<<< HEAD
         <button type="button" class="btn btn-ghost" v-tip="'关闭窗口，不保存'" @click="showAdd = false">取消</button>
         <button
           type="button"
@@ -352,6 +413,10 @@ async function submitAdd() {
           v-tip="'保存后直接打开这条收藏的详情页'"
           @click="submitAdd"
         >
+=======
+        <button type="button" class="btn btn-ghost" @click="showAdd = false">取消</button>
+        <button type="button" class="btn btn-primary" :disabled="submitting" @click="submitAdd">
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
           {{ submitting ? '保存中…' : '保存收藏' }}
         </button>
       </template>
@@ -398,6 +463,7 @@ async function submitAdd() {
   flex-wrap: wrap;
 }
 
+<<<<<<< HEAD
 .shelf-results {
   transition: opacity 0.18s ease;
 }
@@ -407,16 +473,27 @@ async function submitAdd() {
   pointer-events: none;
 }
 
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 .shelf-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 18px;
+<<<<<<< HEAD
 }
 
 .shelf-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
+=======
+  transition: opacity 0.18s ease;
+}
+
+.shelf-grid.is-loading {
+  opacity: 0.6;
+  pointer-events: none;
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 }
 
 .load-more {

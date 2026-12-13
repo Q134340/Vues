@@ -25,6 +25,7 @@ export async function remove(req, res) {
   res.status(204).end()
 }
 
+<<<<<<< HEAD
 export async function trash(req, res) {
   const items = await itemsService.listTrash(req.userId)
   res.json({ items })
@@ -45,6 +46,8 @@ export async function emptyTrash(req, res) {
   res.json({ deleted })
 }
 
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 export async function random(req, res) {
   const item = await itemsService.randomItem(req.userId)
   res.json(item)

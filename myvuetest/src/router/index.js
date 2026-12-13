@@ -47,12 +47,15 @@ const router = createRouter({
       meta: { title: '设置', requiresAuth: true },
     },
     {
+<<<<<<< HEAD
       path: '/trash',
       name: 'trash',
       component: () => import('@/views/TrashView.vue'),
       meta: { title: '回收站', requiresAuth: true },
     },
     {
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
       path: '/:pathMatch(.*)*',
       name: 'not-found',
       component: () => import('@/views/NotFoundView.vue'),

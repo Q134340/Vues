@@ -10,10 +10,17 @@ const auth = useAuthStore()
 const { isDark } = useTheme()
 
 const links = [
+<<<<<<< HEAD
   { to: '/', label: '首页', tip: '回到概览，查看统计和最近添加' },
   { to: '/shelf', label: '收藏库', tip: '浏览、搜索和管理全部收藏' },
   { to: '/stats', label: '统计', tip: '查看类型、状态和月度分布' },
   { to: '/settings', label: '设置', tip: '账号、主题与数据导入导出' },
+=======
+  { to: '/', label: '首页' },
+  { to: '/shelf', label: '收藏库' },
+  { to: '/stats', label: '统计' },
+  { to: '/settings', label: '设置' },
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 ]
 
 const isLoginPage = computed(() => route.name === 'login')
@@ -37,7 +44,11 @@ async function logout() {
 <template>
   <header class="nav">
     <div class="container nav-inner">
+<<<<<<< HEAD
       <RouterLink to="/" class="brand" v-tip="'Mini Shelf · 书影音收藏馆'">
+=======
+      <RouterLink to="/" class="brand">
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
         <span class="brand-mark" aria-hidden="true">
           <span class="brand-book"></span>
         </span>
@@ -54,7 +65,10 @@ async function logout() {
           :to="link.to"
           class="nav-link"
           :class="{ active: isActive(link) }"
+<<<<<<< HEAD
           v-tip="link.tip"
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
         >
           {{ link.label }}
         </RouterLink>
@@ -65,7 +79,11 @@ async function logout() {
           v-if="auth.isAuthenticated"
           type="button"
           class="theme-btn"
+<<<<<<< HEAD
           v-tip="isDark ? '切换到浅色模式' : '切换到深色模式'"
+=======
+          :title="isDark ? '切换到浅色模式' : '切换到深色模式'"
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
           :aria-label="isDark ? '切换到浅色模式' : '切换到深色模式'"
           @click="toggleTheme"
         >
@@ -73,6 +91,7 @@ async function logout() {
         </button>
 
         <template v-if="auth.isAuthenticated">
+<<<<<<< HEAD
           <span class="user-chip" v-tip="`当前账号：${auth.user.username}`">
             <span class="user-dot" aria-hidden="true"></span>
             {{ displayName }}
@@ -81,6 +100,16 @@ async function logout() {
         </template>
 
         <RouterLink v-else-if="!isLoginPage" to="/login" class="nav-link login-link" v-tip="'登录或注册账号'">
+=======
+          <span class="user-chip" :title="`当前账号：${auth.user.username}`">
+            <span class="user-dot" aria-hidden="true"></span>
+            {{ displayName }}
+          </span>
+          <button type="button" class="logout-btn" @click="logout">退出</button>
+        </template>
+
+        <RouterLink v-else-if="!isLoginPage" to="/login" class="nav-link login-link">
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
           登录
         </RouterLink>
       </div>

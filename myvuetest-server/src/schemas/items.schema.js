@@ -16,7 +16,11 @@ const noteSchema = z.string().max(10000, '备注最多 10000 个字符')
 const tagsSchema = z.array(tagSchema).max(20, '最多 20 个标签')
 const coverUrlSchema = z.string().trim().max(500, '封面地址最多 500 个字符')
 
+<<<<<<< HEAD
 const itemCreateBaseSchema = z
+=======
+export const itemCreateSchema = z
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
   .object({
     title: titleSchema,
     type: typeEnum.default('book'),
@@ -30,8 +34,11 @@ const itemCreateBaseSchema = z
   })
   .strict()
 
+<<<<<<< HEAD
 export const itemCreateSchema = itemCreateBaseSchema
 
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 export const itemUpdateSchema = z
   .object({
     title: titleSchema.optional(),
@@ -56,6 +63,7 @@ export const itemQuerySchema = z.object({
   size: z.coerce.number().int().min(1).max(100).default(12),
 })
 
+<<<<<<< HEAD
 // 导入要兼容本应用导出的文件：额外带上 id 与时间字段时保留可识别的时间
 const itemImportItemSchema = itemCreateBaseSchema.extend({
   id: z.string().max(32).optional(),
@@ -64,6 +72,13 @@ const itemImportItemSchema = itemCreateBaseSchema.extend({
   createdAt: z.string().optional(),
   updatedAt: z.string().optional(),
   deletedAt: z.string().nullable().optional(),
+=======
+// 导入要兼容本应用导出的文件：额外带上 id 与时间字段时忽略它们
+const itemImportItemSchema = itemCreateSchema.extend({
+  id: z.string().max(32).optional(),
+  createdAt: z.string().optional(),
+  updatedAt: z.string().optional(),
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 })
 
 export const itemImportSchema = z

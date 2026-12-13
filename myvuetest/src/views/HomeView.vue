@@ -1,4 +1,5 @@
 <script setup>
+<<<<<<< HEAD
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useShelfStore } from '@/stores/shelf'
@@ -17,6 +18,18 @@ const router = useRouter()
 const viewMode = ref(normalizeView(route.query.view))
 const homeLoading = ref(true)
 
+=======
+import { computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
+import { useShelfStore } from '@/stores/shelf'
+import StatCard from '@/components/StatCard.vue'
+import MediaCard from '@/components/MediaCard.vue'
+import EmptyState from '@/components/EmptyState.vue'
+
+const store = useShelfStore()
+const router = useRouter()
+
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 const greeting = computed(() => {
   const hour = new Date().getHours()
   if (hour < 6) return '夜深了'
@@ -25,6 +38,7 @@ const greeting = computed(() => {
   return '晚上好'
 })
 
+<<<<<<< HEAD
 const isEmpty = computed(() => !homeLoading.value && store.total === 0)
 const recentItems = computed(() => store.recent(4))
 // 没有静态封面时也展示三条，交给 CoverArt 兜底，避免右侧整块空白
@@ -76,11 +90,19 @@ watch(
   () => store.recentItems,
   (items) => startHeroRotation(items),
   { immediate: true },
+=======
+const recentItems = computed(() => store.recent(4))
+const heroCovers = computed(() =>
+  store.recentItems
+    .filter((item) => item.coverUrl)
+    .slice(0, 3),
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 )
 
 // 后端返回的近 6 个月数据里，最后一项就是当月
 const monthlyCount = computed(() => store.monthlyStats.at(-1)?.count || 0)
 
+<<<<<<< HEAD
 function shelfLink(query = {}) {
   return {
     name: 'shelf',
@@ -120,6 +142,15 @@ watch(viewMode, (value) => {
   router.replace({ name: 'home', query: withViewQuery(route.query, value) })
 })
 
+=======
+const typeLinks = computed(() =>
+  store.typeStats.map((type) => ({
+    ...type,
+    to: { name: 'shelf', query: { type: type.key } },
+  })),
+)
+
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 async function pickRandom() {
   try {
     const item = await store.randomItem()
@@ -129,6 +160,7 @@ async function pickRandom() {
   }
 }
 
+<<<<<<< HEAD
 onMounted(async () => {
   homeLoading.value = true
   await Promise.all([store.loadSummary(), store.loadRecent(HERO_POOL_SIZE)])
@@ -137,6 +169,11 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   clearInterval(heroTimer)
+=======
+onMounted(() => {
+  store.loadSummary()
+  store.loadRecent(6)
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 })
 </script>
 
@@ -145,6 +182,7 @@ onBeforeUnmount(() => {
     <section class="hero">
       <div class="hero-copy">
         <span class="hero-eyebrow">MY MINI SHELF</span>
+<<<<<<< HEAD
         <h1 v-if="isEmpty">先收进第一条吧</h1>
         <h1 v-else>{{ greeting }}，<br />今天看点什么？</h1>
         <p v-if="homeLoading" class="hero-desc">正在整理你的收藏…</p>
@@ -152,11 +190,16 @@ onBeforeUnmount(() => {
           收藏库还是空的。先把一本想读的书、一部想看的电影或一首想听的歌收进来吧。
         </p>
         <p v-else class="hero-desc">
+=======
+        <h1>{{ greeting }}，<br />今天看点什么？</h1>
+        <p class="hero-desc">
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
           把喜欢的书、电影和音乐收进同一个地方。已经收藏了
           <strong>{{ store.total }}</strong> 条，其中
           <strong>{{ store.doingCount }}</strong> 条进行中。
         </p>
         <div class="hero-actions">
+<<<<<<< HEAD
           <RouterLink
             to="/shelf"
             class="btn btn-primary btn-lg"
@@ -224,6 +267,28 @@ onBeforeUnmount(() => {
       </div>
     </section>
     <section v-else class="stat-grid">
+=======
+          <RouterLink to="/shelf" class="btn btn-primary btn-lg">打开收藏库 →</RouterLink>
+          <button type="button" class="btn btn-lg hero-random" :disabled="!store.total" @click="pickRandom">
+            🎲 随便看看
+          </button>
+        </div>
+      </div>
+
+      <div v-if="heroCovers.length" class="hero-stack" aria-hidden="true">
+        <img
+          v-for="(item, index) in heroCovers"
+          :key="item.id"
+          :src="item.coverUrl"
+          :alt="item.title"
+          class="stack-cover"
+          :class="`stack-${index}`"
+        />
+      </div>
+    </section>
+
+    <section class="stat-grid">
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
       <StatCard label="收藏总数" :value="store.total" hint="书 · 影 · 音" icon="📚" />
       <StatCard label="已完成" :value="store.doneCount" hint="完成率持续上升" icon="✅" tone="success" />
       <StatCard label="平均评分" :value="store.avgRating" hint="只统计已评分条目" icon="⭐" tone="warning" />
@@ -236,6 +301,7 @@ onBeforeUnmount(() => {
           <span class="eyebrow">Recently added</span>
           <h2 class="section-title">最近添加</h2>
         </div>
+<<<<<<< HEAD
         <div class="recent-actions">
           <ViewSwitch v-model="viewMode" />
           <RouterLink :to="allLink" class="btn btn-ghost btn-sm" v-tip="'查看收藏库的全部条目'">查看全部 →</RouterLink>
@@ -274,6 +340,17 @@ onBeforeUnmount(() => {
       <div v-else class="card">
         <EmptyState emoji="📭" title="还没有任何收藏" description="从添加第一条书影音开始吧。">
           <RouterLink to="/shelf" class="btn btn-primary btn-sm" v-tip="'去收藏库添加第一条收藏'">去添加</RouterLink>
+=======
+        <RouterLink to="/shelf" class="btn btn-ghost btn-sm">查看全部 →</RouterLink>
+      </div>
+
+      <div v-if="recentItems.length" class="media-grid">
+        <MediaCard v-for="item in recentItems" :key="item.id" :item="item" />
+      </div>
+      <div v-else class="card">
+        <EmptyState emoji="📭" title="还没有任何收藏" description="从添加第一条书影音开始吧。">
+          <RouterLink to="/shelf" class="btn btn-primary btn-sm">去添加</RouterLink>
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
         </EmptyState>
       </div>
     </section>
@@ -286,6 +363,7 @@ onBeforeUnmount(() => {
         </div>
       </div>
       <div class="type-grid">
+<<<<<<< HEAD
         <RouterLink
           v-for="type in typeLinks"
           :key="type.key"
@@ -293,6 +371,9 @@ onBeforeUnmount(() => {
           class="type-card card"
           v-tip="`只看${type.label}，共 ${type.count} 条`"
         >
+=======
+        <RouterLink v-for="type in typeLinks" :key="type.key" :to="type.to" class="type-card card">
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
           <span class="type-emoji">{{ type.emoji }}</span>
           <span class="type-body">
             <strong>{{ type.label }}</strong>
@@ -402,6 +483,7 @@ onBeforeUnmount(() => {
   transform: none;
 }
 
+<<<<<<< HEAD
 .hero-chips {
   display: flex;
   flex-wrap: wrap;
@@ -445,12 +527,17 @@ onBeforeUnmount(() => {
   font-weight: 700;
 }
 
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 .hero-stack {
   position: relative;
   width: 220px;
   height: 300px;
   flex: 0 0 auto;
+<<<<<<< HEAD
   margin-right: 26px;
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
   z-index: 1;
 }
 
@@ -458,6 +545,7 @@ onBeforeUnmount(() => {
   position: absolute;
   top: 50%;
   left: 50%;
+<<<<<<< HEAD
   display: block;
   width: 168px;
   aspect-ratio: 2 / 3;
@@ -465,10 +553,18 @@ onBeforeUnmount(() => {
   border-radius: 12px;
   border: 3px solid rgba(255, 255, 255, 0.85);
   background: var(--surface-2);
+=======
+  width: 168px;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 12px;
+  border: 3px solid rgba(255, 255, 255, 0.85);
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
   box-shadow: 0 22px 46px rgba(14, 8, 45, 0.45);
   transition: transform 0.35s ease;
 }
 
+<<<<<<< HEAD
 .stack-cover:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 4px;
@@ -481,6 +577,8 @@ onBeforeUnmount(() => {
   object-fit: cover;
 }
 
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 .stack-0 {
   transform: translate(-78%, -54%) rotate(-10deg);
 }
@@ -521,6 +619,7 @@ onBeforeUnmount(() => {
   gap: 18px;
 }
 
+<<<<<<< HEAD
 .recent-actions {
   display: flex;
   align-items: center;
@@ -635,6 +734,8 @@ onBeforeUnmount(() => {
   }
 }
 
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 .type-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -694,12 +795,15 @@ onBeforeUnmount(() => {
   color: var(--primary);
 }
 
+<<<<<<< HEAD
 @media (max-width: 1100px) {
   .hero-stack {
     margin-right: 0;
   }
 }
 
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 @media (max-width: 960px) {
   .stat-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

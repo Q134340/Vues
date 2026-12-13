@@ -240,6 +240,7 @@ describe('收藏条目接口', () => {
     expect(cleared.status).toBe(200)
     expect(cleared.body.deleted).toBe(2)
   })
+<<<<<<< HEAD
 
   it('已移除的进度字段会被拒绝', async () => {
     const { agent } = await registerUser()
@@ -334,4 +335,6 @@ describe('收藏条目接口', () => {
     const random = await agent.get('/api/items/random')
     expect(random.body.id).toBe(kept.id)
   })
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 })

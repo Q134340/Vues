@@ -64,7 +64,11 @@ function ratingWidth(count) {
         <h1 class="page-title">收藏统计</h1>
         <p class="muted small">数据实时来自 MySQL，登录同一账号即可跨设备同步。</p>
       </div>
+<<<<<<< HEAD
       <RouterLink to="/shelf" class="btn" v-tip="'去收藏库查看和筛选条目'">去收藏库 →</RouterLink>
+=======
+      <RouterLink to="/shelf" class="btn">去收藏库 →</RouterLink>
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
     </header>
 
     <p v-if="store.error" class="form-error">⚠️ {{ store.error }}</p>

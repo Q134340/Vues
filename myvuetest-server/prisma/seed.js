@@ -22,6 +22,7 @@ async function main() {
   await prisma.mediaItem.deleteMany({ where: { userId: user.id } })
 
   for (const item of seedItems) {
+<<<<<<< HEAD
     const {
       tags,
       year,
@@ -34,6 +35,9 @@ async function main() {
       finishedAt,
       ...rest
     } = item
+=======
+    const { tags, year, type, status, createdAt, updatedAt, id, ...rest } = item
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
 
     await prisma.mediaItem.create({
       data: {
@@ -43,8 +47,11 @@ async function main() {
         type,
         status,
         releaseYear: year,
+<<<<<<< HEAD
         startedAt: startedAt ? new Date(startedAt) : null,
         finishedAt: finishedAt ? new Date(finishedAt) : null,
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
         createdAt: new Date(createdAt),
         updatedAt: new Date(updatedAt),
         tags: {

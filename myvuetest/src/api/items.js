@@ -16,6 +16,7 @@ export const itemsApi = {
   remove(id) {
     return http.del(`/items/${encodeURIComponent(id)}`)
   },
+<<<<<<< HEAD
   trash() {
     return http.get('/items/trash')
   },
@@ -28,6 +29,8 @@ export const itemsApi = {
   emptyTrash() {
     return http.del('/items/trash')
   },
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
   random() {
     return http.get('/items/random')
   },

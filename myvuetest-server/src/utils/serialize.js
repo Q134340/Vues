@@ -10,9 +10,12 @@ export function serializeItem(item) {
     note: item.note || '',
     tags: (item.tags || []).map((entry) => entry.tag.name),
     coverUrl: item.coverUrl || '',
+<<<<<<< HEAD
     startedAt: item.startedAt ? item.startedAt.toISOString() : null,
     finishedAt: item.finishedAt ? item.finishedAt.toISOString() : null,
     deletedAt: item.deletedAt ? item.deletedAt.toISOString() : null,
+=======
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
     createdAt: item.createdAt.toISOString(),
     updatedAt: item.updatedAt.toISOString(),
   }

@@ -24,7 +24,11 @@ watch(
 
 <template>
   <article class="media-card">
+<<<<<<< HEAD
     <RouterLink :to="to" class="cover-link" v-tip="`查看《${item.title}》的详情`">
+=======
+    <RouterLink :to="to" class="cover-link">
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
       <div class="cover">
         <img
           v-if="item.coverUrl && !coverError"
@@ -52,7 +56,11 @@ watch(
         <span v-if="item.year" class="year">{{ item.year }}</span>
       </div>
 
+<<<<<<< HEAD
       <RouterLink :to="to" class="title" v-tip="`查看《${item.title}》的详情`">{{ item.title }}</RouterLink>
+=======
+      <RouterLink :to="to" class="title">{{ item.title }}</RouterLink>
+>>>>>>> 59f19b4d8ce286213ca0661b422d3bc352377a4c
       <p class="creator">{{ item.creator || '未知作者' }}</p>
 
       <div class="footer">
